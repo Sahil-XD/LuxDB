@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What 392,000 scam websites have in common.">
+    <title>Stats · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <span class="eyebrow">By the numbers</span>
+    <h1 class="section-title display-6 mt-1">What scam sites have in common</h1>
+    <p class="text-body-secondary mb-4">From <b id="total"></b> scam domains, collected <span id="date"></span>.</p>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card h-100"><div class="card-header bg-transparent fw-bold">Most used endings (TLD)</div>
+                <div class="card-body" id="tlds"></div></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100"><div class="card-header bg-transparent fw-bold">Share of the top 5 endings</div>
+                <div class="card-body d-flex align-items-center gap-4"><div class="pie" id="pie" data-label="TLD"></div><ul class="list-unstyled small mb-0" id="pieLegend"></ul></div></div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-header bg-transparent fw-bold">Free website hosts used by scammers</div>
+                <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Host</th><th class="text-end">Scam sites</th><th>Why it's used</th></tr></thead>
+                    <tbody id="hosts"></tbody></table></div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-header bg-transparent fw-bold">How long scam addresses are</div>
+                <div class="card-body"><svg class="chart" id="lengths" viewBox="0 0 520 220" role="img" aria-label="Domain length histogram"></svg>
+                <p class="small text-body-secondary mb-0">Number of characters in the domain. Long, random-looking names are common: they're made by scripts.</p></div></div>
+        </div>
+
+        <div class="col-12">
+            <div class="card"><div class="card-header bg-transparent fw-bold">Bait words inside scam addresses</div>
+                <div class="card-body"><div class="columns-3" id="bait"></div></div></div>
+        </div>
+    </div>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script src="data/stats.js"></script>
+<script>
+const S = SCAM_STATS;
+$("#total").textContent = num(S.count);
+$("#date").textContent = S.updated;
+$("#tlds").innerHTML = hBars(S.tlds.slice(0, 10).map(([t, n]) => ["." + t, n]));
+
+const colors = ["var(--brand)", "var(--brand-2)", "#8B5CF6", "#F59E0B", "#EC4899", "var(--bs-secondary-bg)"];
+const top5 = S.tlds.slice(0, 5), rest = S.count - top5.reduce((s, x) => s + x[1], 0);
+let at = 0;
+$("#pie").style.background = "conic-gradient(" + [...top5, ["other", rest]].map(([t, n], i) => { const a = at; at += n / S.count * 360; return `${colors[i]} ${a}deg ${at}deg`; }).join(",") + ")";
+$("#pieLegend").innerHTML = [...top5, ["other", rest]].map(([t, n], i) => `<li class="mb-1"><span class="legend-dot" style="background:${colors[i]}"></span>${t === "other" ? "Other" : "." + t}: <b>${pct(n, S.count)}%</b></li>`).join("");
+
+const WHY = { "duckdns.org": "Free address for any computer", "pages.dev": "Free site hosting", "workers.dev": "Free site hosting", "vercel.app": "Free site hosting", "netlify.app": "Free site hosting",
+              "webflow.io": "Free site builder", "weebly.com": "Free site builder", "weeblysite.com": "Free site builder", "000webhostapp.com": "Free site hosting", "github.io": "Free pages for code projects",
+              "appspot.com": "Free app hosting", "r2.dev": "Free file hosting", "web.app": "Free app hosting", "firebaseapp.com": "Free app hosting", "glitch.me": "Free app hosting", "godaddysites.com": "Site builder" };
+$("#hosts").innerHTML = S.freeHosts.slice(0, 10).map(([h, n]) => `<tr><td class="mono">${h}</td><td class="text-end fw-semibold">${num(n)}</td><td class="small text-body-secondary">${WHY[h] || "Free hosting"}</td></tr>`).join("");
+
+// histogram drawn as SVG rectangles
+const L = S.lengths.slice().sort((a, b) => a[0] - b[0]), maxL = Math.max(...L.map(x => x[1]));
+const bw = 480 / L.length;
+$("#lengths").innerHTML = L.map(([len, n], i) => {
+    const h = n / maxL * 170;
+    return `<rect class="bar" x="${30 + i * bw + 3}" y="${190 - h}" width="${bw - 6}" height="${h}" rx="4" fill="var(--brand)"><title>${len}-${len + 4} characters: ${num(n)}</title></rect>
+            <text x="${30 + i * bw + bw / 2}" y="207" text-anchor="middle">${len === 60 ? "60+" : len}</text>`;
+}).join("") + `<line class="grid" x1="30" x2="510" y1="190" y2="190"/>`;
+
+$("#bait").innerHTML = S.bait.map(([w, n]) => `<div class="d-flex justify-content-between border-bottom py-2"><span class="mono">${w}</span><b>${num(n)}</b></div>`).join("");
+</script>
+</body>
+</html>

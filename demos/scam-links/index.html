@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scam Link Checker · Demo</title>
+    <link href="css/style.css?v=1" rel="stylesheet">
+</head>
+<body>
+
+<nav class="topbar">
+    <a class="brand" href="index.html"><span class="logo">⛨</span><span>Scam Link Checker</span><span class="demo-tag">demo</span></a>
+    <a class="flow-link" href="flow.html">How it works →</a>
+</nav>
+
+<main class="wrap">
+
+    <section id="screen-input" class="screen">
+        <div class="hero-input">
+            <h1>Is this link safe to open?</h1>
+            <p class="lead">Paste a link from a message, an email or an ad. It checks the link without opening it.</p>
+            <form class="ask" id="form">
+                <input id="link" autocomplete="off" spellcheck="false" placeholder="Paste a link, e.g. sbi-kyc-update.xyz/login">
+                <button class="go">Check link</button>
+            </form>
+            <div class="try" id="try">Try:</div>
+            <p class="hint" id="hint"></p>
+            <div class="checks-list">
+                <span>It checks for:</span>
+                <span class="pill">Known scam sites</span><span class="pill">Fake brand names</span><span class="pill">Address tricks</span>
+                <span class="pill">Bait words</span><span class="pill">Hidden or free hosts</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="screen-analyzing" class="screen" hidden>
+        <div class="analyzing">
+            <h2 id="analyzing-title"></h2>
+            <ul class="progress-list" id="progress"></ul>
+        </div>
+    </section>
+
+    <section id="screen-results" class="screen" hidden>
+        <button class="back-btn" id="back">← Check another link</button>
+        <div id="results"></div>
+    </section>
+</main>
+
+<script src="data/scam_list.js"></script>
+<script src="js/checks.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

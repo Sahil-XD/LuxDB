@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pick a product, a Steam game or upload your own reviews to check them.">
+    <title>Check reviews · Fake Review Detector</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="text-center mb-4">
+        <span class="eyebrow">Step 1</span>
+        <h1 class="section-title display-6 mt-1">Where are the reviews from?</h1>
+        <p class="text-body-secondary">Pick one. The checks are the same for all three.</p>
+    </div>
+
+    <ul class="nav nav-pills justify-content-center gap-2 mb-4" id="sourceTabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#amazon" type="button" role="tab"><i class="bi bi-amazon me-1"></i>Amazon dataset</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#steam" type="button" role="tab"><i class="bi bi-steam me-1"></i>Steam game</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#upload" type="button" role="tab"><i class="bi bi-upload me-1"></i>Upload a file</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- AMAZON -->
+        <section class="tab-pane fade show active" id="amazon" role="tabpanel">
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-6">
+                    <label for="amzSearch" class="form-label fw-semibold">Search 103 music products</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" class="form-control" id="amzSearch" placeholder="Type a name…">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="amzSort" class="form-label fw-semibold">Sort by</label>
+                    <select class="form-select" id="amzSort">
+                        <option value="reviews">Most reviews</option>
+                        <option value="title">Name (A to Z)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="amzExamples">
+                        <label class="form-check-label" for="amzExamples">Only famous examples</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3" id="amzGrid"></div>
+            <nav class="mt-4" aria-label="Product pages"><ul class="pagination justify-content-center" id="amzPager"></ul></nav>
+            <p class="small text-body-secondary text-center">From the Amazon Reviews 2023 dataset (McAuley Lab, UC San Diego), Digital Music category.</p>
+        </section>
+
+        <!-- STEAM -->
+        <section class="tab-pane fade" id="steam" role="tabpanel">
+            <div class="row justify-content-center"><div class="col-lg-8">
+                <form class="card p-4" id="steamForm" novalidate>
+                    <label for="steamUrl" class="form-label fw-semibold">Steam store link or game name</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                        <input type="text" class="form-control" id="steamUrl" placeholder="store.steampowered.com/app/553850" required>
+                        <button class="btn btn-brand" type="submit">Check</button>
+                    </div>
+                    <div class="form-text">The real project calls Steam's official reviews API (free, no key). This demo has Helldivers 2 saved: 4,100 reviews from 15 Apr to 25 May 2024.</div>
+                    <div class="alert alert-warning mt-3 mb-0 d-none" id="steamMsg"></div>
+                </form>
+            </div></div>
+        </section>
+
+        <!-- UPLOAD -->
+        <section class="tab-pane fade" id="upload" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <form class="card p-4 h-100" id="uploadForm">
+                        <label for="file" class="form-label fw-semibold">Choose a CSV or JSON file</label>
+                        <input class="form-control" type="file" id="file" accept=".csv,.json,text/csv,application/json" required>
+                        <div class="form-text mb-3">Needs columns <code>user</code>, <code>date</code>, <code>rating</code>, <code>text</code>. Optional: <code>product</code> (finds rings), <code>verified</code>.</div>
+                        <label for="fileName" class="form-label fw-semibold">Name this check</label>
+                        <input class="form-control mb-3" id="fileName" maxlength="60" placeholder="e.g. My phone case reviews">
+                        <button class="btn btn-brand w-100" type="submit" id="runUpload" disabled><i class="bi bi-play-fill me-1"></i>Run the checks</button>
+                        <hr>
+                        <p class="small mb-0">No file? <a href="#" id="sampleLink"><i class="bi bi-download me-1"></i>Download a sample</a> (real Amazon reviews).</p>
+                    </form>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card h-100">
+                        <div class="card-header bg-transparent fw-semibold">Preview <span class="badge text-bg-secondary ms-1" id="rowCount">no file</span></div>
+                        <div class="card-body">
+                            <div id="colCheck" class="mb-3"></div>
+                            <div class="table-responsive"><table class="table table-sm table-hover small mb-0" id="preview"></table></div>
+                            <p class="text-body-secondary small mb-0" id="previewEmpty">Pick a file to see its first rows here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script src="data/amazon_digital_music.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/pages/check.js"></script>
+</body>
+</html>

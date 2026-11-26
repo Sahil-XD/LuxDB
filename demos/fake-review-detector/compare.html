@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare the reviews of two products side by side.">
+    <title>Compare · Fake Review Detector</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="text-center mb-4">
+        <span class="eyebrow">Side by side</span>
+        <h1 class="section-title display-6 mt-1">Which one has honest reviews?</h1>
+        <p class="text-body-secondary">Two products can have the same stars. Their reviews can tell very different stories.</p>
+    </div>
+
+    <form class="card p-3 mb-4" id="pickForm" method="get" action="compare.html">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5"><label for="a" class="form-label small fw-semibold">Product A</label><select class="form-select" id="a" name="a" required></select></div>
+            <div class="col-md-auto text-center pb-2 fw-bold text-body-secondary">vs</div>
+            <div class="col-md-5"><label for="b" class="form-label small fw-semibold">Product B</label><select class="form-select" id="b" name="b" required></select></div>
+            <div class="col-md"><button class="btn btn-brand w-100" type="submit">Compare</button></div>
+        </div>
+    </form>
+
+    <div id="result"><div class="text-center py-5"><div class="spinner-border text-primary"></div></div></div>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script src="data/steam_helldivers2.js"></script>
+<script src="data/amazon_digital_music.js"></script>
+<script src="js/detectors.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/reviews-ui.js"></script>
+<script src="js/pages/compare.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How a link is checked: the data, the database and the five checks.">
+    <title>How it works · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <style>
+        .doc section { scroll-margin-top: 90px; padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px dashed var(--bs-border-color); }
+        .doc h2 { font-weight: 800; letter-spacing: -.02em; }
+        .doc h2 .bi { color: var(--brand); }
+        #toc .nav-link { border-radius: 10px; color: var(--bs-secondary-color); font-weight: 600; }
+        #toc .nav-link.active { background: rgba(var(--brand-rgb), .1); color: var(--brand); }
+        .flow-step { text-align: center; }
+        .flow-step .icon-tile { margin: 0 auto 8px; width: 56px; height: 56px; font-size: 1.5rem; }
+        .flow-arrow { align-self: center; color: var(--bs-secondary-color); font-size: 1.4rem; }
+        .ds-tag { font-size: .75rem; font-weight: 800; color: var(--brand); background: rgba(var(--brand-rgb), .1); border-radius: 999px; padding: 3px 10px; }
+        pre.sql { background: #0F172A; color: #E2E8F0; border-radius: 14px; padding: 16px; font-size: .85rem; }
+        .chunks span { display: inline-block; border: 1px solid var(--bs-border-color); border-radius: 8px; padding: 2px 8px; margin: 3px; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+        .chunks span.same { background: rgba(var(--brand-rgb), .12); border-color: var(--brand); }
+    </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#toc" data-bs-root-margin="0px 0px -60%">
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="row g-5">
+        <aside class="col-lg-3 d-none d-lg-block">
+            <nav class="sticky-top" style="top:90px" id="toc" aria-label="On this page">
+                <div class="small fw-bold text-body-secondary mb-2">On this page</div>
+                <div class="nav nav-pills flex-column gap-1">
+                    <a class="nav-link" href="#flow">The flow</a>
+                    <a class="nav-link" href="#data">Data</a>
+                    <a class="nav-link" href="#store">Store</a>
+                    <a class="nav-link" href="#read">Reading the link</a>
+                    <a class="nav-link" href="#list">1. Known scam list</a>
+                    <a class="nav-link" href="#brand">2. Fake brand name</a>
+                    <a class="nav-link" href="#tricks">3. Address tricks</a>
+                    <a class="nav-link" href="#bait">4. Bait words</a>
+                    <a class="nav-link" href="#host">5. Hidden or free host</a>
+                    <a class="nav-link" href="#score">Scoring</a>
+                    <a class="nav-link" href="#next">In the full project</a>
+                </div>
+            </nav>
+        </aside>
+
+        <article class="col-lg-9 doc">
+            <span class="eyebrow">Method</span>
+            <h1 class="display-6 fw-bold mt-1 mb-4">How it works</h1>
+
+            <section id="flow">
+                <h2 class="h3"><i class="bi bi-signpost-split me-2"></i>The flow</h2>
+                <p class="text-body-secondary">The link is never opened. Every check works on the text of the address.</p>
+                <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-cloud-download"></i></div><b>Collect</b><div class="small text-body-secondary">scam lists</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-database"></i></div><b>Store</b><div class="small text-body-secondary">SQLite</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-scissors"></i></div><b>Read</b><div class="small text-body-secondary">find the real site</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-cpu"></i></div><b>Check</b><div class="small text-body-secondary">5 checks</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-window"></i></div><b>Show</b><div class="small text-body-secondary">verdict + reasons</div></div>
+                </div>
+            </section>
+
+            <section id="data">
+                <h2 class="h3"><i class="bi bi-collection me-2"></i>Data</h2>
+                <div class="row g-3">
+                    <div class="col-md-4"><div class="card h-100"><div class="card-body"><b>Phishing.Database</b><p class="small text-body-secondary mb-0">392k reported scam domains. Free and public, on GitHub.</p></div></div></div>
+                    <div class="col-md-4"><div class="card h-100"><div class="card-body"><b>OpenPhish</b><p class="small text-body-secondary mb-0">Fresh scam links, updated every few hours.</p></div></div></div>
+                    <div class="col-md-4"><div class="card h-100"><div class="card-body"><b>Brand list</b><p class="small text-body-secondary mb-0">40 brands and their real websites, e.g. SBI: sbi.co.in, onlinesbi.sbi.</p></div></div></div>
+                </div>
+            </section>
+
+            <section id="store">
+                <h2 class="h3"><i class="bi bi-database me-2"></i>Store</h2>
+<pre class="sql"><code>CREATE TABLE scam_domains (domain TEXT PRIMARY KEY, source TEXT, added TEXT);
+CREATE TABLE checks  (id INTEGER PRIMARY KEY, user_id INTEGER, link TEXT, verdict TEXT, safety INTEGER, ts INTEGER);
+CREATE TABLE reports (id INTEGER PRIMARY KEY, link TEXT, kind TEXT, votes_scam INTEGER, votes_safe INTEGER);</code></pre>
+                <p class="small text-body-secondary mb-0">The PRIMARY KEY on <span class="mono">domain</span> builds an index, so finding one domain among 392k is instant.</p>
+            </section>
+
+            <section id="read">
+                <h2 class="h3"><i class="bi bi-scissors me-2"></i>Reading the link</h2>
+                <p>First, find who really owns the page: the <b>last part</b> of the address, read from the right.</p>
+                <div class="chunks mb-2"><span>https://</span><span>www.paypal.com.</span><span class="same">secure-check.top</span><span>/login</span></div>
+                <p class="small text-body-secondary mb-0">Endings like <span class="mono">co.in</span> take two parts, so <span class="mono">sbi.co.in</span> is the site, not <span class="mono">co.in</span>.</p>
+            </section>
+
+            <section id="list">
+                <h2 class="h3">1. Known scam list <span class="ds-tag ms-2">Hash set</span></h2>
+                <p class="mb-0">All 392k domains go into a hash set. We check the site and each parent: <span class="mono">a.b.evil.com</span>, <span class="mono">b.evil.com</span>, <span class="mono">evil.com</span>. Each lookup is one step, however big the list.</p>
+            </section>
+
+            <section id="brand">
+                <h2 class="h3">2. Fake brand name <span class="ds-tag ms-2">BK-tree + edit distance</span></h2>
+                <p>Edit distance counts the letters you must change to turn one word into another: <span class="mono">flipkrt → flipkart</span> is 1. A BK-tree finds every brand within 1-2 letters without comparing against all of them.</p>
+                <p class="small text-body-secondary mb-0">Digits are read as letters first: <span class="mono">amaz0n</span> → amazon, <span class="mono">paypa1</span> → paypal.</p>
+            </section>
+
+            <section id="tricks">
+                <h2 class="h3">3. Address tricks <span class="ds-tag ms-2">String parsing</span></h2>
+                <ul class="mb-0"><li>Text before <b>@</b> (the browser ignores it)</li><li>A number instead of a name (192.168.1.1)</li><li>Letters from other alphabets (<span class="mono">xn--</span>)</li><li>A brand's real site placed at the start</li></ul>
+            </section>
+
+            <section id="bait">
+                <h2 class="h3">4. Bait words <span class="ds-tag ms-2">Word set</span></h2>
+                <p class="mb-0">kyc, verify, update, refund, otp, blocked… Words that rush you. Weak alone, worrying next to a brand name.</p>
+            </section>
+
+            <section id="host">
+                <h2 class="h3">5. Hidden or free host <span class="ds-tag ms-2">Lookup table</span></h2>
+                <p class="mb-0">Short links hide the real site. Free hosts (pages.dev, vercel.app…) let anyone make a site in a minute: 12,859 scam sites use pages.dev alone.</p>
+            </section>
+
+            <section id="score">
+                <h2 class="h3"><i class="bi bi-calculator me-2"></i>Scoring</h2>
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle text-center">
+                        <caption>3+ points, or being on the scam list, means "don't open".</caption>
+                        <thead class="table-light"><tr><th rowspan="2" class="align-middle">Check</th><th colspan="3">Result</th></tr><tr><th>Points</th><th>Strength</th><th>Example</th></tr></thead>
+                        <tbody>
+                            <tr><td>Known scam list</td><td colspan="2"><b>Dangerous</b>, always</td><td class="mono small">whats4pp.cc</td></tr>
+                            <tr><td>Fake brand name</td><td>2</td><td>strong</td><td class="mono small">flipkrt-sale.in</td></tr>
+                            <tr><td>Address tricks</td><td>2</td><td>strong</td><td class="mono small">google.com@evil.top</td></tr>
+                            <tr><td>Bait words</td><td>1</td><td>weak</td><td class="mono small">…/kyc-update</td></tr>
+                            <tr><td>Hidden or free host</td><td>1</td><td>weak</td><td class="mono small">bit.ly/3abc</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="next" class="border-0">
+                <h2 class="h3"><i class="bi bi-rocket-takeoff me-2"></i>In the full project</h2>
+                <ul class="mb-0">
+                    <li><b>Redirect chain</b> (a graph): Python follows short links hop by hop, without loading the page, and checks the final site.</li>
+                    <li><b>Domain age</b>: a site registered 3 days ago is a big warning.</li>
+                    <li><b>Daily refresh</b>: Python downloads the scam lists into SQLite every day.</li>
+                </ul>
+            </section>
+        </article>
+    </div>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>

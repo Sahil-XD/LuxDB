@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The method: where the data comes from, how it is stored, and the five checks.">
+    <title>How it works · Fake Review Detector</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <style>
+        .doc section { scroll-margin-top: 90px; padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px dashed var(--bs-border-color); }
+        .doc h2 { font-weight: 800; letter-spacing: -.02em; }
+        .doc h2 .bi { color: var(--brand); }
+        #toc .nav-link { border-radius: 10px; color: var(--bs-secondary-color); font-weight: 600; }
+        #toc .nav-link.active { background: rgba(var(--brand-rgb), .1); color: var(--brand); }
+        .flow-step { text-align: center; }
+        .flow-step .icon-tile { margin: 0 auto 8px; width: 56px; height: 56px; font-size: 1.5rem; }
+        .flow-arrow { align-self: center; color: var(--bs-secondary-color); font-size: 1.4rem; }
+        .ds-tag { font-size: .75rem; font-weight: 800; color: var(--brand); background: rgba(var(--brand-rgb), .1); border-radius: 999px; padding: 3px 10px; }
+        pre.sql { background: #0F172A; color: #E2E8F0; border-radius: 14px; padding: 16px; font-size: .85rem; }
+        .chunks span { display: inline-block; border: 1px solid var(--bs-border-color); border-radius: 8px; padding: 2px 8px; margin: 3px; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+        .chunks span.same { background: rgba(var(--brand-rgb), .12); border-color: var(--brand); }
+    </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#toc" data-bs-root-margin="0px 0px -60%">
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="row g-5">
+        <aside class="col-lg-3 d-none d-lg-block">
+            <nav class="sticky-top" style="top:90px" id="toc" aria-label="On this page">
+                <div class="small fw-bold text-body-secondary mb-2">On this page</div>
+                <div class="nav nav-pills flex-column gap-1">
+                    <a class="nav-link" href="#flow">The flow</a>
+                    <a class="nav-link" href="#data">Data</a>
+                    <a class="nav-link" href="#store">Store</a>
+                    <a class="nav-link" href="#flood">1. Review floods</a>
+                    <a class="nav-link" href="#copies">2. Copied reviews</a>
+                    <a class="nav-link" href="#rings">3. Review rings</a>
+                    <a class="nav-link" href="#machines">4. Review machines</a>
+                    <a class="nav-link" href="#throwaway">5. Throwaway accounts</a>
+                    <a class="nav-link" href="#score">Scoring</a>
+                    <a class="nav-link" href="#limits">Limits</a>
+                </div>
+            </nav>
+        </aside>
+
+        <article class="col-lg-9 doc">
+            <span class="eyebrow">Method</span>
+            <h1 class="display-6 fw-bold mt-1 mb-4">How it works</h1>
+
+            <section id="flow">
+                <h2 class="h3"><i class="bi bi-signpost-split me-2"></i>The flow</h2>
+                <p class="text-body-secondary">Paid reviews read like real ones, so we don't judge the words. We judge behaviour.</p>
+                <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-cloud-download"></i></div><b>Collect</b><div class="small text-body-secondary">Python</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-database"></i></div><b>Store</b><div class="small text-body-secondary">SQLite</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-cpu"></i></div><b>Detect</b><div class="small text-body-secondary">5 checks</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-calculator"></i></div><b>Score</b><div class="small text-body-secondary">points</div></div>
+                    <i class="bi bi-arrow-right flow-arrow"></i>
+                    <div class="flow-step"><div class="icon-tile"><i class="bi bi-window"></i></div><b>Show</b><div class="small text-body-secondary">this website</div></div>
+                </div>
+            </section>
+
+            <section id="data">
+                <h2 class="h3"><i class="bi bi-collection me-2"></i>Data</h2>
+                <div class="row g-3">
+                    <div class="col-md-4"><div class="card h-100"><div class="card-body"><b>Amazon Reviews 2023</b><p class="small text-body-secondary mb-0">Public research dataset (UC San Diego). Digital Music: 130,434 reviews.</p></div></div></div>
+                    <div class="col-md-4"><div class="card h-100"><div class="card-body"><b>Steam reviews API</b><p class="small text-body-secondary mb-0">Official, free, no key. Gives hours played and if the game was free.</p></div></div></div>
+                    <div class="col-md-4"><div class="card h-100"><div class="card-body"><b>Your CSV file</b><p class="small text-body-secondary mb-0">Any site, as long as it has user, date, rating and text.</p></div></div></div>
+                </div>
+            </section>
+
+            <section id="store">
+                <h2 class="h3"><i class="bi bi-database me-2"></i>Store</h2>
+                <p class="text-body-secondary">One row per review. Most checks are just SQL on this table.</p>
+<pre class="sql"><code>CREATE TABLE reviews (
+  id       INTEGER PRIMARY KEY,
+  product  TEXT,  user TEXT,  ts INTEGER,
+  rating   INTEGER, verified INTEGER, text TEXT
+);
+CREATE INDEX idx_product_time ON reviews(product, ts);</code></pre>
+            </section>
+
+            <section id="flood">
+                <h2 class="h3">1. Review floods <span class="ds-tag ms-2">Sliding window + median</span></h2>
+                <p>Count reviews per day. "Normal" is the <b>median</b> of the last 7 normal days. A day with <b>3× normal or more</b> is a flood.</p>
+                <p class="small text-body-secondary mb-0">Median, not average: one huge day can't drag "normal" up. Example: Helldivers 2 had about 994 reviews a day, then 78,102 on 6 May 2024.</p>
+            </section>
+
+            <section id="copies">
+                <h2 class="h3">2. Copied reviews <span class="ds-tag ms-2">Hashing: MinHash + LSH</span></h2>
+                <p>Cut each review into 3-word chunks. If two reviews share <b>60%</b> of their chunks, it's a copy, even with a word changed.</p>
+                <div class="chunks mb-2"><span class="same">best album of</span><span class="same">album of the</span><span class="same">of the year</span><span class="same">the year must</span><span>year must buy</span></div>
+                <div class="chunks mb-3"><span class="same">best album of</span><span class="same">album of the</span><span class="same">of the year</span><span class="same">the year must</span><span>year must listen</span></div>
+                <p class="small text-body-secondary mb-0">Comparing every pair is too slow (4,270,503 pairs here). MinHash shrinks each review to 64 numbers and LSH only compares likely matches: 2,816 pairs.</p>
+            </section>
+
+            <section id="rings">
+                <h2 class="h3">3. Review rings <span class="ds-tag ms-2">Graph + union-find</span></h2>
+                <p>Accounts are nodes. Two accounts get an edge if they review the same product <b>within 3 days</b>, on <b>2 or more</b> products. Union-find joins the edges into rings.</p>
+                <svg viewBox="0 0 420 130" class="w-100" style="max-width:460px" role="img" aria-label="Three accounts linked to two products">
+                    <g stroke="var(--bs-border-color)" stroke-width="2">
+                        <line x1="60" y1="25" x2="340" y2="40"/><line x1="60" y1="65" x2="340" y2="40"/><line x1="60" y1="105" x2="340" y2="40"/>
+                        <line x1="60" y1="25" x2="340" y2="95"/><line x1="60" y1="65" x2="340" y2="95"/><line x1="60" y1="105" x2="340" y2="95"/>
+                    </g>
+                    <g fill="var(--brand)"><circle cx="60" cy="25" r="11"/><circle cx="60" cy="65" r="11"/><circle cx="60" cy="105" r="11"/></g>
+                    <g fill="var(--warn)"><rect x="330" y="30" width="20" height="20" rx="4"/><rect x="330" y="85" width="20" height="20" rx="4"/></g>
+                    <g font-size="12" fill="currentColor"><text x="356" y="45">May 2015</text><text x="356" y="100">Jan 2016</text></g>
+                </svg>
+            </section>
+
+            <section id="machines">
+                <h2 class="h3">4. Review machines <span class="ds-tag ms-2">Hash map</span></h2>
+                <p>Count reviews per (account, day). <b>10 or more</b> in one day isn't a normal buyer.</p>
+<pre class="sql"><code>SELECT user, date(ts, 'unixepoch') AS day, COUNT(*) AS n
+FROM reviews GROUP BY user, day HAVING n >= 10;</code></pre>
+            </section>
+
+            <section id="throwaway">
+                <h2 class="h3">5. Throwaway accounts <span class="ds-tag ms-2">SQL filters</span></h2>
+                <p>One review ever, not a verified buyer, played under 1 hour, got it free, or refunded. Each alone means little, so most are <b>weak</b> signs.</p>
+            </section>
+
+            <section id="score">
+                <h2 class="h3"><i class="bi bi-calculator me-2"></i>Scoring</h2>
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle text-center">
+                        <caption>Points per review. 2 or more = suspicious, left out of the honest rating.</caption>
+                        <thead class="table-light"><tr><th rowspan="2" class="align-middle">Sign</th><th colspan="2">Points</th></tr><tr><th>Strong</th><th>Weak</th></tr></thead>
+                        <tbody>
+                            <tr><td>Copied text</td><td>2</td><td></td></tr>
+                            <tr><td>In a review ring</td><td>2</td><td></td></tr>
+                            <tr><td>10+ reviews that day</td><td>2</td><td></td></tr>
+                            <tr><td>Played under 1 hour</td><td>2</td><td></td></tr>
+                            <tr><td>Posted during a flood</td><td></td><td>1</td></tr>
+                            <tr><td>First / only review, unverified, free, refunded</td><td></td><td>1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="limits" class="border-0">
+                <h2 class="h3"><i class="bi bi-exclamation-diamond me-2"></i>Limits</h2>
+                <ul class="mb-0">
+                    <li>It never says "fake". It says "suspicious, and here's why".</li>
+                    <li>A flood can be real anger (Helldivers 2 was a real protest), so it's only a weak sign.</li>
+                    <li>Friends with the same taste can look like a ring. The evidence is always shown so you can judge.</li>
+                </ul>
+            </section>
+        </article>
+    </div>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>

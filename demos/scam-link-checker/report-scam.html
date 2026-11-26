@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Report a scam link, or tell us a result was wrong. Vote on other people's reports.">
+    <title>Report a scam · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <span class="eyebrow">Community</span>
+            <h1 class="section-title display-6 mt-1">Report a link</h1>
+            <p class="text-body-secondary">Got a scam message? Report the link so others are warned. Think we got one wrong? Tell us that too.</p>
+
+            <form class="card p-4 needs-validation" id="form" novalidate>
+                <div class="mb-3">
+                    <span class="form-label d-block fw-semibold">What are you reporting?</span>
+                    <div class="btn-group w-100" role="group" aria-label="Report type">
+                        <input type="radio" class="btn-check" name="kind" id="kScam" value="scam" checked><label class="btn btn-outline-danger" for="kScam"><i class="bi bi-flag me-1"></i>A scam link</label>
+                        <input type="radio" class="btn-check" name="kind" id="kWrong" value="wrong"><label class="btn btn-outline-secondary" for="kWrong"><i class="bi bi-chat-left-text me-1"></i>A wrong result</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="link" class="form-label fw-semibold">The link</label>
+                    <input class="form-control mono" id="link" required pattern=".*\..*" placeholder="Paste it here (it won't be opened)">
+                    <div class="invalid-feedback">Paste a link, like example.com/page.</div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="where" class="form-label fw-semibold">Where did you get it?</label>
+                        <select class="form-select" id="where" required>
+                            <option value="" selected disabled hidden>Choose…</option>
+                            <optgroup label="Messages"><option>WhatsApp</option><option>SMS</option><option>Telegram</option></optgroup>
+                            <optgroup label="Other"><option>Email</option><option>Instagram / Facebook ad</option><option>Website</option><option>Something else</option></optgroup>
+                        </select><div class="invalid-feedback">Pick one.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="when" class="form-label fw-semibold">When?</label>
+                        <input type="date" class="form-control" id="when" required><div class="invalid-feedback">Pick a date, not in the future.</div>
+                    </div>
+                </div>
+                <div class="mb-3" id="brandWrap">
+                    <label for="brand" class="form-label fw-semibold">Which company did it pretend to be?</label>
+                    <input class="form-control" id="brand" list="brands" placeholder="e.g. SBI, Amazon…">
+                    <datalist id="brands"><option>SBI</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Amazon</option><option>Flipkart</option><option>Paytm</option><option>PhonePe</option><option>WhatsApp</option><option>India Post</option><option>Income Tax</option></datalist>
+                </div>
+                <div class="mb-3" id="lostWrap">
+                    <span class="form-label d-block fw-semibold">Did you lose money?</span>
+                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="lost" id="lNo" value="no" checked><label class="form-check-label" for="lNo">No</label></div>
+                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="lost" id="lYes" value="yes"><label class="form-check-label" for="lYes">Yes</label></div>
+                    <div class="collapse" id="lostMore">
+                        <div class="alert alert-danger small mt-2 mb-2"><i class="bi bi-telephone me-1"></i>Call <b>1930</b> now (cyber crime helpline) and your bank. The sooner, the better the chance to stop the payment.</div>
+                        <div class="input-group"><span class="input-group-text">₹</span><input type="number" class="form-control" id="amount" min="1" step="1" placeholder="Amount (optional)"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="shot" class="form-label fw-semibold">Screenshots (optional)</label>
+                    <input class="form-control" type="file" id="shot" accept="image/*" multiple>
+                    <div class="form-text">Images only. They stay on your device in this demo.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="note" class="form-label fw-semibold">Anything else?</label>
+                    <textarea class="form-control" id="note" rows="3" maxlength="400" placeholder="What did the message say?"></textarea>
+                </div>
+                <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="ok" required><label class="form-check-label" for="ok">This report is true to the best of my knowledge</label><div class="invalid-feedback">Please confirm.</div></div>
+                <button class="btn btn-brand w-100" type="submit"><i class="bi bi-send me-1"></i>Send report</button>
+            </form>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <div><h2 class="h4 fw-bold mb-0">Community queue</h2><p class="small text-body-secondary mb-0">A report needs 3 votes before it counts.</p></div>
+                <span class="badge text-bg-secondary" id="qCount"></span>
+            </div>
+            <div id="queue"></div>
+        </div>
+    </div>
+</main>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast align-items-center text-bg-success border-0" id="toast" role="status" aria-live="polite">
+        <div class="d-flex"><div class="toast-body"><i class="bi bi-check-circle me-1"></i>Thanks! Your report is in the queue.</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>
+    </div>
+</div>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script>
+const defang = s => s.replace(/\./g, "[.]").replace(/^http/i, "hxxp");
+const SEED = [   // example reports so the queue isn't empty on first visit
+    { id: 1, link: "http://sbi-kyc-update.xyz/login", kind: "scam", where: "SMS", brand: "SBI", votes: { scam: 2, safe: 0 }, at: Date.now() - 86400000 * 2 },
+    { id: 2, link: "https://indiapost-redelivery.top/track", kind: "scam", where: "WhatsApp", brand: "India Post", votes: { scam: 4, safe: 0 }, at: Date.now() - 86400000 * 5 },
+    { id: 3, link: "https://sahil-xd.github.io", kind: "wrong", where: "Website", brand: "", votes: { scam: 0, safe: 1 }, at: Date.now() - 3600000 * 7 },
+];
+const reports = () => Store.get("reports", SEED);
+
+$("#when").max = new Date().toISOString().slice(0, 10);
+$("#link").value = param("u") || "";
+if (location.hash === "#dispute") $("#kWrong").checked = true;
+const syncKind = () => { const scam = $("#kScam").checked; $("#brandWrap").hidden = !scam; $("#lostWrap").hidden = !scam; };
+document.querySelectorAll('input[name="kind"]').forEach(r => r.addEventListener("change", syncKind));
+syncKind();
+const lost = bootstrap.Collapse.getOrCreateInstance("#lostMore", { toggle: false });
+document.querySelectorAll('input[name="lost"]').forEach(r => r.addEventListener("change", () => ($("#lYes").checked ? lost.show() : lost.hide())));
+
+$("#form").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.checkValidity()) { f.classList.add("was-validated"); return; }
+    const list = reports();
+    list.unshift({ id: Date.now(), link: $("#link").value.trim(), kind: document.querySelector('input[name="kind"]:checked').value,
+                   where: $("#where").value, brand: $("#brand").value.trim(), votes: { scam: 0, safe: 0 }, at: Date.now(), mine: true });
+    Store.set("reports", list);
+    f.reset(); f.classList.remove("was-validated"); syncKind(); lost.hide();
+    bootstrap.Toast.getOrCreateInstance("#toast").show();
+    drawQueue();
+});
+
+function drawQueue() {
+    const list = reports();
+    $("#qCount").textContent = `${list.length} reports`;
+    $("#queue").innerHTML = list.map(r => {
+        const total = r.votes.scam + r.votes.safe, done = total >= 3, voted = Store.get("voted", []).includes(r.id);
+        const status = !done ? `<span class="badge text-bg-secondary">Needs ${3 - total} more vote${3 - total === 1 ? "" : "s"}</span>`
+            : r.votes.scam > r.votes.safe ? `<span class="badge text-bg-danger">Confirmed scam</span>` : `<span class="badge text-bg-success">Marked safe</span>`;
+        return `<div class="card mb-2"><div class="card-body py-3">
+            <div class="d-flex justify-content-between gap-2 mb-1"><span class="mono small text-truncate">${esc(defang(r.link))}</span>${status}</div>
+            <div class="small text-body-secondary mb-2">${r.kind === "scam" ? "Scam report" : "Says our result is wrong"} · via ${esc(r.where)}${r.brand ? ` · pretends to be ${esc(r.brand)}` : ""} · ${new Date(r.at).toLocaleDateString()}${r.mine ? ` · <b>yours</b>` : ""}</div>
+            <div class="d-flex gap-2 align-items-center">
+              <button class="btn btn-sm btn-outline-danger" data-vote="scam" data-id="${r.id}" ${voted ? "disabled" : ""}><i class="bi bi-hand-thumbs-down"></i> Scam <span class="badge text-bg-light">${r.votes.scam}</span></button>
+              <button class="btn btn-sm btn-outline-success" data-vote="safe" data-id="${r.id}" ${voted ? "disabled" : ""}><i class="bi bi-hand-thumbs-up"></i> Safe <span class="badge text-bg-light">${r.votes.safe}</span></button>
+              <a class="small ms-auto" href="report.html?u=${encodeURIComponent(r.link)}">Our check</a>
+            </div></div></div>`;
+    }).join("");
+}
+$("#queue").addEventListener("click", e => {
+    const b = e.target.closest("[data-vote]");
+    if (!b) return;
+    const list = reports(), r = list.find(x => x.id === +b.dataset.id);
+    r.votes[b.dataset.vote]++;
+    Store.set("reports", list);
+    Store.set("voted", [...Store.get("voted", []), r.id]);
+    drawQueue();
+});
+drawQueue();
+</script>
+</body>
+</html>

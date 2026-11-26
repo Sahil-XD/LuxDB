@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Who built this, frequently asked questions, and how to reach us.">
+    <title>About & FAQ · Fake Review Detector</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <style>
+        .member .avatar { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff;
+                          background: linear-gradient(135deg, var(--brand), var(--brand-2)); transition: transform .4s var(--ease); }
+        .member:hover .avatar { transform: rotate(360deg) scale(1.05); }
+    </style>
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <header class="text-center mb-5">
+        <span class="eyebrow">About</span>
+        <h1 class="section-title display-6 mt-1">A student project about honest ratings</h1>
+        <p class="lead text-body-secondary mx-auto" style="max-width:680px">Built for Semester 3: FSD-1 for this website, Python-1 for the checks, plus Data Structures and DBMS.</p>
+    </header>
+
+    <!-- team -->
+    <section class="mb-5">
+        <h2 class="h4 fw-bold mb-3">The team</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            <div class="col"><div class="card member card-lift h-100 text-center"><div class="card-body"><div class="avatar">S</div><h3 class="h6 fw-bold mb-0">Sahil Parmar</h3><p class="small text-body-secondary">Detection engine · Python · DSA</p></div></div></div>
+            <div class="col"><div class="card member card-lift h-100 text-center"><div class="card-body"><div class="avatar">2</div><h3 class="h6 fw-bold mb-0">Team member 2</h3><p class="small text-body-secondary">Website · HTML / CSS / Bootstrap</p></div></div></div>
+            <div class="col"><div class="card member card-lift h-100 text-center"><div class="card-body"><div class="avatar">3</div><h3 class="h6 fw-bold mb-0">Team member 3</h3><p class="small text-body-secondary">Database · SQLite · testing</p></div></div></div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="mb-5">
+        <h2 class="h4 fw-bold mb-3">Questions people ask</h2>
+        <div class="accordion" id="faq">
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1" aria-expanded="true">Does it prove a review is fake?</button></h3>
+                <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faq"><div class="accordion-body">No. It gives each review points for warning signs. 2 or more points means "suspicious", and we always show why.</div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">Why not use AI to read the reviews?</button></h3>
+                <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">AI needs thousands of reviews already labelled "fake" or "real", which nobody outside Amazon has. Behaviour checks need no labels, and each result can be explained.</div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">Can I check a Flipkart or Amazon link?</button></h3>
+                <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Not directly: they have no public reviews API and scraping breaks their rules. You can upload reviews as a CSV, use the public Amazon dataset, or any Steam game.</div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">Where is my data saved?</button></h3>
+                <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">In this demo, only in your browser (localStorage). In the full project, in an SQLite database on the server.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- contact -->
+    <section id="contact" class="row g-4">
+        <div class="col-lg-5">
+            <h2 class="h4 fw-bold">Report a wrong result</h2>
+            <p class="text-body-secondary">Think a report is unfair? Tell us which one and why. Every check can be wrong sometimes.</p>
+            <ul class="list-unstyled small">
+                <li class="mb-2"><i class="bi bi-geo-alt me-2 text-brand"></i>LJ Institute of Engineering and Technology, Ahmedabad</li>
+                <li class="mb-2"><i class="bi bi-clock me-2 text-brand"></i>Replies within 2 working days</li>
+            </ul>
+        </div>
+        <div class="col-lg-7">
+            <form class="card p-4 needs-validation" id="contactForm" novalidate>
+                <fieldset>
+                    <legend class="h6 fw-bold">Your message</legend>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label for="cName" class="form-label">Name</label><input class="form-control" id="cName" required minlength="2"><div class="invalid-feedback">Tell us your name.</div></div>
+                        <div class="col-md-6"><label for="cEmail" class="form-label">Email</label><input type="email" class="form-control" id="cEmail" required><div class="invalid-feedback">Enter a valid email.</div></div>
+                        <div class="col-md-6"><label for="cTopic" class="form-label">Topic</label>
+                            <select class="form-select" id="cTopic" required>
+                                <option value="" selected disabled hidden>Choose…</option>
+                                <option>A report looks wrong</option><option>Question about the method</option><option>Something else</option>
+                            </select><div class="invalid-feedback">Pick a topic.</div></div>
+                        <div class="col-md-6"><label for="cProduct" class="form-label">Product (optional)</label><input class="form-control" id="cProduct" list="cList" placeholder="Search…"><datalist id="cList"></datalist></div>
+                        <div class="col-12">
+                            <span class="form-label d-block">How sure are you?</span>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="sure" id="s1" value="very" checked><label class="form-check-label" for="s1">Very sure</label></div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="sure" id="s2" value="bit"><label class="form-check-label" for="s2">A bit</label></div>
+                        </div>
+                        <div class="col-12"><label for="cMsg" class="form-label">Message</label><textarea class="form-control" id="cMsg" rows="4" required minlength="10" maxlength="600"></textarea>
+                            <div class="form-text"><span id="cCount">0</span>/600</div><div class="invalid-feedback">At least 10 characters.</div></div>
+                        <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="cOk" required><label class="form-check-label" for="cOk">It's OK to reply to me by email</label><div class="invalid-feedback">Please tick this.</div></div></div>
+                    </div>
+                </fieldset>
+                <div class="d-flex gap-2 mt-3"><button class="btn btn-brand px-4" type="submit">Send</button><button class="btn btn-light" type="reset">Clear</button></div>
+            </form>
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert" id="sent" hidden>
+                <i class="bi bi-check-circle me-1"></i>Thanks! Your message is saved (demo: in this browser).
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="data/amazon_digital_music.js"></script>
+<script>
+$("#cList").innerHTML = AMAZON_DATA.products.filter(p => !p.title.startsWith("Test ")).map(p => `<option value="${esc(p.title)}">`).join("");
+$("#cMsg").addEventListener("input", () => ($("#cCount").textContent = $("#cMsg").value.length));
+$("#contactForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.checkValidity()) { f.classList.add("was-validated"); return; }
+    const msgs = Store.get("messages", []);
+    msgs.push({ name: $("#cName").value, email: $("#cEmail").value, topic: $("#cTopic").value, text: $("#cMsg").value, at: Date.now() });
+    Store.set("messages", msgs);
+    f.reset(); f.classList.remove("was-validated"); $("#cCount").textContent = 0;
+    $("#sent").hidden = false;
+});
+const u = Store.user();
+if (u) { $("#cName").value = u.name; $("#cEmail").value = u.email; }
+</script>
+</body>
+</html>

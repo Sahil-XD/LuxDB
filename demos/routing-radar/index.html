@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Internet Routing Radar · Demo</title>
+    <link href="css/style.css?v=1" rel="stylesheet">
+</head>
+<body>
+
+<nav class="topbar">
+    <a class="brand" href="index.html"><span class="logo">◉</span><span>Internet Routing Radar</span><span class="demo-tag">demo</span></a>
+    <a class="flow-link" href="flow.html">How it works →</a>
+</nav>
+
+<main class="wrap">
+    <div class="head">
+        <h1>Watch the internet's roads.</h1>
+        <p class="lead">Every network tells the others which addresses it can reach. This shows those messages live, and replays two days it went wrong.</p>
+    </div>
+
+    <div class="tabs-row">
+        <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="live">Live now</button>
+            <button class="tab" data-tab="youtube">YouTube, 2008</button>
+            <button class="tab" data-tab="facebook">Facebook, 2021</button>
+        </div>
+    </div>
+
+    <!-- LIVE -->
+    <section class="panel" data-panel="live">
+        <div class="live-bar">
+            <span class="live-dot" id="live-status"><i></i> Not listening</span>
+            <button class="go" id="live-btn">Start listening</button>
+        </div>
+        <div class="stats">
+            <div class="card stat"><div class="muted small">Route changes, last second</div><div class="num" id="rate">0</div></div>
+            <div class="card stat"><div class="muted small">Seen since you started</div><div class="num" id="total">0</div></div>
+            <div class="spike" id="spike"><b>Waiting</b><span class="small">Press Start to listen.</span></div>
+        </div>
+        <div class="card">
+            <h3>Last 60 seconds <span class="muted small">(red = 3× normal or more, dashed line = normal)</span></h3>
+            <svg class="spark" id="spark" viewBox="0 0 600 90" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="two">
+            <div class="card"><h3>Busiest networks right now</h3><ul class="rows" id="top"><li class="muted">Waiting for data…</li></ul></div>
+            <div class="card"><h3>Latest changes</h3><ul class="rows feed" id="feed"><li class="muted">Waiting for data…</li></ul></div>
+        </div>
+    </section>
+
+    <!-- YOUTUBE 2008 -->
+    <section class="panel" data-panel="youtube" hidden>
+        <div class="replay">
+            <div class="steps" id="yt-steps"></div>
+            <div class="card">
+                <div class="lookup">Where does a YouTube address, <span class="mono">208.65.153.1</span>, go?</div>
+                <table class="rtable" id="yt-table"></table>
+                <p class="say" id="yt-say"></p>
+                <div class="outcome" id="yt-out"></div>
+            </div>
+        </div>
+        <p class="note">Real BGP messages from RIPE's collector rrc00, 24 Feb 2008.</p>
+    </section>
+
+    <!-- FACEBOOK 2021 -->
+    <section class="panel" data-panel="facebook" hidden>
+        <div class="facts">
+            <div class="card"><span class="muted small">15:42 UTC</span><b>Routes vanish</b><span class="small">During maintenance, Facebook's network withdraws the routes to its own DNS servers.</span></div>
+            <div class="card"><span class="muted small">Lowest point</span><b id="fb-low"></b><span class="small">networks could still reach Facebook's DNS.</span></div>
+            <div class="card"><span class="muted small">21:23 UTC</span><b>Back for good</b><span class="small">After coming back and dropping once more.</span></div>
+        </div>
+        <div class="charts2">
+            <div class="card"><h3>15:30 to 16:00 UTC</h3><svg class="fbchart" id="fb-down"></svg></div>
+            <div class="card"><h3>20:50 to 21:35 UTC</h3><svg class="fbchart" id="fb-up"></svg></div>
+        </div>
+        <p class="note">Networks (out of 56 watched by RIPE's collector rrc00) with a route to 129.134.30.0/23, where Facebook's DNS servers live. No route means nobody can look up facebook.com, so Facebook, Instagram and WhatsApp went dark.</p>
+    </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+</script>
+<script src="data/replays.js"></script>
+<script src="js/live.js?v=1"></script>
+<script src="js/replays.js?v=1"></script>
+<script>
+document.querySelector(".tabs").addEventListener("click", e => {
+    const b = e.target.closest(".tab");
+    if (!b) return;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === b));
+    document.querySelectorAll(".panel").forEach(p => (p.hidden = p.dataset.panel !== b.dataset.tab));
+});
+$("live-btn").addEventListener("click", () => {
+    if (Live.ws) Live.stop();
+    else { Live.start(); $("live-btn").textContent = "Stop"; }
+});
+$("yt-steps").addEventListener("click", e => {
+    const b = e.target.closest(".stepbtn");
+    if (b) { ytStep = +b.dataset.i; renderYouTube(); }
+});
+renderYouTube();
+renderFacebook();
+</script>
+</body>
+</html>

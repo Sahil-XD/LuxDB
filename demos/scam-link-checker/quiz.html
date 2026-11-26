@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ten links. Safe or scam? Test yourself.">
+    <title>Spot the scam · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <style>
+        .q-card { min-height: 360px; }
+        .q-link { font-family: ui-monospace, Consolas, monospace; font-size: clamp(1rem, 2.4vw, 1.4rem); word-break: break-all; background: var(--bs-tertiary-bg); border-radius: 14px; padding: 18px; }
+        .answer-btn { min-width: 140px; transition: transform .15s; }
+        .answer-btn:active { transform: scale(.96); }
+        .explain { animation: pop .35s var(--ease) both; }
+        @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+        .pagination .page-item.right .page-link { background: var(--ok); border-color: var(--ok); color: #fff; }
+        .pagination .page-item.wrong .page-link { background: var(--bad); border-color: var(--bad); color: #fff; }
+        .shake { animation: shake .4s; }
+        @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    </style>
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5" style="max-width:860px">
+    <div class="text-center mb-4">
+        <span class="eyebrow">Quiz</span>
+        <h1 class="section-title display-6 mt-1">Can you spot the scam?</h1>
+        <p class="text-body-secondary">10 links. For each one: safe or scam?</p>
+    </div>
+
+    <div class="d-flex justify-content-between small mb-1"><span>Score: <b id="score">0</b> / 10</span><span id="answered">0 answered</span></div>
+    <div class="progress mb-4" style="height:8px" role="progressbar" aria-label="Quiz progress"><div class="progress-bar" id="bar" style="width:0;background:var(--brand)"></div></div>
+
+    <div id="quiz" class="carousel slide" data-bs-touch="false">
+        <div class="carousel-inner" id="slides"></div>
+    </div>
+
+    <nav class="mt-4" aria-label="Questions"><ul class="pagination justify-content-center flex-wrap" id="qnav"></ul></nav>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script>
+const Q = [
+    ["https://www.flipkart.com/offers", false, "This is Flipkart's real site: flipkart.com, read from the right."],
+    ["https://flipkrt-sale.in/big-billion", true, "\"flipkrt\" is one letter off \"flipkart\", and the site is flipkrt-sale.in."],
+    ["https://www.paypal.com.secure-check.top/", true, "It starts with paypal.com, but the real site is secure-check.top."],
+    ["https://onlinesbi.sbi/", false, "SBI really uses onlinesbi.sbi (the .sbi ending belongs to the bank)."],
+    ["http://sbi-kyc-update.xyz/login", true, "Bank name + \"kyc\" + \"update\" on a cheap .xyz ending. Classic bank scam."],
+    ["https://www.irctc.co.in/nget/train-search", false, "IRCTC's real site is irctc.co.in. Everything after the / is just the page."],
+    ["https://www.google.com@evil-site.top/login", true, "Everything before @ is ignored. The browser goes to evil-site.top."],
+    ["https://netflx-billing.com/update", true, "\"netflx\" is missing an i, and \"billing\" + \"update\" is bait."],
+    ["https://accounts.google.com/signin", false, "accounts.google.com is part of google.com, Google's real site."],
+    ["https://whats4pp.cc/", true, "\"whats4pp\" reads as \"whatsapp\" with a 4. It's in our list of known scam sites."],
+];
+const answers = [];
+
+$("#slides").innerHTML = Q.map(([link], i) => `
+    <div class="carousel-item ${i ? "" : "active"}">
+      <div class="card q-card"><div class="card-body p-4 p-md-5 text-center">
+        <div class="small text-body-secondary mb-2">Question ${i + 1} of ${Q.length}</div>
+        <div class="q-link mb-4">${esc(link.replace(/\./g, "​."))}</div>
+        <div class="d-flex justify-content-center gap-3 mb-3" id="btns${i}">
+          <button class="btn btn-lg btn-outline-success answer-btn" data-i="${i}" data-a="safe"><i class="bi bi-shield-check me-1"></i>Safe</button>
+          <button class="btn btn-lg btn-outline-danger answer-btn" data-i="${i}" data-a="scam"><i class="bi bi-x-octagon me-1"></i>Scam</button>
+        </div>
+        <div id="exp${i}"></div>
+      </div></div>
+    </div>`).join("") + `
+    <div class="carousel-item"><div class="card q-card"><div class="card-body p-5 text-center" id="final"></div></div></div>`;
+
+$("#qnav").innerHTML = Q.map((_, i) => `<li class="page-item ${i ? "" : "active"}" id="nav${i}"><a class="page-link" href="#" data-go="${i}">${i + 1}</a></li>`).join("") +
+    `<li class="page-item" id="nav${Q.length}"><a class="page-link" href="#" data-go="${Q.length}"><i class="bi bi-flag-fill"></i></a></li>`;
+
+const carousel = bootstrap.Carousel.getOrCreateInstance("#quiz", { interval: false, ride: false, wrap: false });
+$("#quiz").addEventListener("slid.bs.carousel", e => {
+    document.querySelectorAll("#qnav .page-item").forEach((li, k) => li.classList.toggle("active", k === e.to));
+    if (e.to === Q.length) showFinal();
+});
+$("#qnav").addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) { e.preventDefault(); carousel.to(+a.dataset.go); } });
+
+$("#slides").addEventListener("click", e => {
+    const b = e.target.closest(".answer-btn");
+    if (!b) return;
+    const i = +b.dataset.i, saidScam = b.dataset.a === "scam", right = saidScam === Q[i][1];
+    answers[i] = right;
+    $(`#btns${i}`).querySelectorAll("button").forEach(x => (x.disabled = true));
+    b.classList.remove("btn-outline-success", "btn-outline-danger");
+    b.classList.add(right ? "btn-success" : "btn-danger");
+    if (!right) b.closest(".card").classList.add("shake");
+    $(`#exp${i}`).innerHTML = `<div class="alert ${right ? "alert-success" : "alert-danger"} explain text-start mb-3">
+        <b>${right ? "Right!" : "Not quite."}</b> It's ${Q[i][1] ? "a scam" : "safe"}. ${esc(Q[i][2])}</div>
+        <button class="btn btn-brand" onclick="bootstrap.Carousel.getInstance('#quiz').next()">${i === Q.length - 1 ? "See my score" : "Next link"} <i class="bi bi-arrow-right"></i></button>`;
+    $(`#nav${i}`).classList.add(right ? "right" : "wrong");
+    const done = answers.filter(a => a !== undefined).length, score = answers.filter(Boolean).length;
+    $("#score").textContent = score;
+    $("#answered").textContent = `${done} answered`;
+    $("#bar").style.width = done * 10 + "%";
+});
+
+function showFinal() {
+    const score = answers.filter(Boolean).length, done = answers.filter(a => a !== undefined).length;
+    const best = Store.get("quizBest", 0);
+    if (done === Q.length && score > best) Store.set("quizBest", score);
+    const msg = score >= 9 ? ["bi-trophy-fill text-warning", "Scam expert!"] : score >= 6 ? ["bi-hand-thumbs-up-fill text-success", "Good eye."] : ["bi-lightbulb-fill text-brand", "Worth a second look."];
+    $("#final").innerHTML = `<i class="bi ${msg[0]} display-3"></i>
+        <h2 class="fw-bold mt-2">${msg[1]}</h2>
+        <p class="fs-4 mb-1">You got <b>${score}</b> of ${Q.length}${done < Q.length ? ` (${Q.length - done} skipped)` : ""}.</p>
+        <p class="text-body-secondary">Your best: ${Math.max(best, done === Q.length ? score : 0)} / ${Q.length}</p>
+        <div class="d-flex justify-content-center gap-2"><button class="btn btn-brand" onclick="location.reload()">Try again</button><a class="btn btn-soft" href="learn.html">Learn the tricks</a></div>`;
+}
+</script>
+</body>
+</html>

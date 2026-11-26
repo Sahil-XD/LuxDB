@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create an account to keep your report history.">
+    <title>Create account · Fake Review Detector</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="text-center mb-4">
+                <span class="eyebrow">Join</span>
+                <h1 class="section-title display-6 mt-1">Create an account</h1>
+                <p class="text-body-secondary">Keep your reports in one place. Demo only: everything stays in this browser.</p>
+            </div>
+
+            <form class="card p-4 needs-validation" id="regForm" novalidate>
+                <fieldset class="mb-3">
+                    <legend class="h6 fw-bold">About you</legend>
+                    <div class="row g-3">
+                        <div class="col-md-6 form-floating"><input class="form-control" id="rName" placeholder="Name" required minlength="2"><label for="rName">Full name</label><div class="invalid-feedback">Enter your name.</div></div>
+                        <div class="col-md-6 form-floating"><input type="email" class="form-control" id="rEmail" placeholder="Email" required><label for="rEmail">Email</label><div class="invalid-feedback">Enter a valid email.</div></div>
+                        <div class="col-md-6 form-floating"><input type="tel" class="form-control" id="rPhone" placeholder="Phone" pattern="[0-9]{10}"><label for="rPhone">Phone (10 digits, optional)</label><div class="invalid-feedback">10 digits, numbers only.</div></div>
+                        <div class="col-md-6 form-floating"><input type="date" class="form-control" id="rDob" placeholder="Date of birth" max="2012-12-31"><label for="rDob">Date of birth (optional)</label></div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="mb-3">
+                    <legend class="h6 fw-bold">Password</legend>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="input-group has-validation">
+                                <input type="password" class="form-control" id="rPass" placeholder="Password" required minlength="8" aria-label="Password">
+                                <button class="btn btn-outline-secondary" type="button" id="showPass" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                                <div class="invalid-feedback">At least 8 characters.</div>
+                            </div>
+                            <div class="progress mt-2" style="height:6px" role="progressbar" aria-label="Password strength"><div class="progress-bar" id="strength" style="width:0"></div></div>
+                            <div class="form-text" id="strengthText">Use letters, numbers and a symbol.</div>
+                        </div>
+                        <div class="col-md-6"><input type="password" class="form-control" id="rPass2" placeholder="Repeat password" required aria-label="Repeat password"><div class="invalid-feedback">Passwords don't match.</div></div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="mb-3">
+                    <legend class="h6 fw-bold">What do you check most?</legend>
+                    <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="iAmazon" checked><label class="form-check-label" for="iAmazon">Amazon products</label></div>
+                    <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="iSteam"><label class="form-check-label" for="iSteam">Steam games</label></div>
+                    <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="iOwn"><label class="form-check-label" for="iOwn">My own data</label></div>
+                    <div class="mt-3">
+                        <label for="rStrict" class="form-label">How strict should warnings be? <b id="strictOut">Normal</b></label>
+                        <input type="range" class="form-range" id="rStrict" min="1" max="3" value="2">
+                    </div>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="rDark"><label class="form-check-label" for="rDark">Use dark mode</label></div>
+                </fieldset>
+
+                <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="rTerms" required><label class="form-check-label" for="rTerms">I understand this is a student demo</label><div class="invalid-feedback">Please tick this.</div></div>
+                <button class="btn btn-brand btn-lg w-100" type="submit">Create account</button>
+                <p class="small text-center mt-3 mb-0">Already have one? <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Sign in</a></p>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div class="modal fade" id="doneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+        <i class="bi bi-check-circle-fill text-success display-4"></i>
+        <h2 class="h4 fw-bold mt-2">Welcome, <span id="doneName"></span>!</h2>
+        <p class="text-body-secondary">Your account is ready. Reports you open are now saved to your history.</p>
+        <a class="btn btn-brand" href="check.html">Check your first product</a>
+    </div></div>
+</div>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script>
+const STRICT = ["", "Relaxed", "Normal", "Strict"];
+$("#rStrict").addEventListener("input", () => ($("#strictOut").textContent = STRICT[$("#rStrict").value]));
+$("#showPass").addEventListener("click", () => {
+    const show = $("#rPass").type === "password";
+    $("#rPass").type = $("#rPass2").type = show ? "text" : "password";
+    $("#showPass").innerHTML = `<i class="bi bi-eye${show ? "-slash" : ""}"></i>`;
+});
+// password strength: one point each for length, digit, upper case, symbol
+$("#rPass").addEventListener("input", () => {
+    const p = $("#rPass").value;
+    const score = [p.length >= 8, /\d/.test(p), /[A-Z]/.test(p), /[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
+    const look = [["0", "", "Use letters, numbers and a symbol."], ["25", "bg-danger", "Weak"], ["50", "bg-warning", "Okay"], ["75", "bg-info", "Good"], ["100", "bg-success", "Strong"]][score];
+    $("#strength").style.width = look[0] + "%";
+    $("#strength").className = "progress-bar " + look[1];
+    $("#strengthText").textContent = look[2];
+});
+$("#regForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    $("#rPass2").setCustomValidity($("#rPass2").value === $("#rPass").value ? "" : "mismatch");
+    if (!f.checkValidity()) { f.classList.add("was-validated"); return; }
+    const user = { name: $("#rName").value.trim(), email: $("#rEmail").value.trim() };
+    const accounts = Store.get("accounts", {});
+    accounts[user.email] = { name: user.name, strict: +$("#rStrict").value };
+    Store.set("accounts", accounts);
+    Store.set("user", user);
+    if ($("#rDark").checked) { Store.set("theme", "dark"); applyTheme("dark"); }
+    $("#doneName").textContent = user.name.split(" ")[0];
+    bootstrap.Modal.getOrCreateInstance("#doneModal").show();
+});
+$("#rPass2").addEventListener("input", () => $("#rPass2").setCustomValidity(""));
+</script>
+</body>
+</html>

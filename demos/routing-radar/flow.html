@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How It Works · Internet Routing Radar</title>
+<link href="css/flow.css?v=1" rel="stylesheet">
+</head>
+<body>
+
+<nav class="topbar">
+    <a class="brand" href="index.html"><span class="logo">◉</span><span>Internet Routing Radar</span></a>
+    <a class="back" href="index.html">Try the demo →</a>
+</nav>
+
+<header class="intro">
+    <h1>How it works</h1>
+    <p>See how internet traffic finds its way, and spot when it goes wrong.</p>
+    <div class="flowline"><span>Why</span><i>→</i><span>Data</span><i>→</i><span>Store</span><i>→</i><span>Detect</span><i>→</i><span>Alert</span><i>→</i><span>Show</span></div>
+</header>
+
+<main class="flow" id="flow">
+    <div class="rail"><div class="fill"></div></div>
+
+    <section class="step"><div class="body">
+        <span class="dot">1</span>
+        <span class="label a">Why</span>
+        <h2 class="a">The internet runs on trust.</h2>
+        <p class="say a">Networks announce "these addresses are mine". Nobody checks.</p>
+        <div class="twins a">
+            <div class="twin real"><code>208.65.152.0/22</code><em>YouTube: "this is mine"</em></div>
+            <div class="twin paid"><code>208.65.153.0/24</code><em>Pakistan Telecom: "no, mine" (2008)</em></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">2</span>
+        <span class="label a">Data</span>
+        <h2 class="a">Real routing messages from RIPE.</h2>
+        <div class="cards">
+            <div class="card a"><b>RIS Live</b><span>Live stream, free, no key</span></div>
+            <div class="card a"><b>RIS archive</b><span>Raw history back to 1999</span></div>
+            <div class="card a"><b>~240 a second</b><span>From one collector alone</span></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">3</span>
+        <span class="label a">Store</span>
+        <h2 class="a">Saved in SQLite.</h2>
+        <p class="say a">One row per route change.</p>
+        <div class="table a">
+            <div><span>time</span><span>route</span><span>owner</span><span>path</span></div>
+            <div><span>18:47:58</span><span>208.65.153.0/24</span><span>17557</span><span>3549 3491 17557</span></div>
+            <div><span>20:18:44</span><span>208.65.153.0/25</span><span>36561</span><span>3549 36561</span></div>
+            <div><span>21:01:09</span><span>208.65.153.0/24</span><span>36561</span><span>34225 1299 3549 36561</span></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">4</span>
+        <span class="label a">Detect</span>
+        <h2 class="a">Each question is a DSA idea.</h2>
+        <div class="methods">
+            <div class="m a"><b>Who owns this address?</b><span>Longest matching route wins</span><span class="ds">Radix trie</span></div>
+            <div class="m a"><b>Sudden spike</b><span>Way more changes than normal</span><span class="ds">Sliding window</span></div>
+            <div class="m a"><b>Busiest networks</b><span>Top 5 in the last minute</span><span class="ds">Hash map + heap</span></div>
+            <div class="m a"><b>Hijack</b><span>A new owner for a known address</span><span class="ds">Trie + hash map</span></div>
+            <div class="m a"><b>Outage</b><span>Routes to a network vanish</span><span class="ds">Set per route</span></div>
+            <div class="m later a"><b>Route path</b><span>How traffic travels <span class="soon">full project</span></span><span class="ds">Graph + BFS</span></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">5</span>
+        <span class="label a">Alert</span>
+        <h2 class="a">Raise a flag, with proof.</h2>
+        <div class="alerts">
+            <div class="alert a"><b>Hijack</b><span>208.65.153.0/24 now claimed by AS17557, usually AS36561</span></div>
+            <div class="alert a"><b>Outage</b><span>49 of 56 networks lost the route to Facebook's DNS</span></div>
+            <div class="alert amber a"><b>Spike</b><span>Route changes jump to 3× normal or more</span></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">6</span>
+        <span class="label a">Show</span>
+        <h2 class="a">Live view, and replays.</h2>
+        <div class="big-out a"><strong>11</strong><span>networks were sending YouTube traffic to Pakistan, two minutes after one wrong message.</span></div>
+        <p class="say a">Real data. Facebook 2021 too.</p>
+        <a class="cta a" href="index.html">Try the demo</a>
+    </div></section>
+
+    <div class="end"></div>
+</main>
+
+<script>
+const flow = document.getElementById("flow");
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { rootMargin: "0px 0px -35% 0px" });
+document.querySelectorAll(".step").forEach(s => io.observe(s));
+let ticking = false;
+function fillRail() {
+    ticking = false;
+    const r = flow.getBoundingClientRect();
+    flow.style.setProperty("--fill", Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height)));
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(fillRail); } }, { passive: true });
+fillRail();
+</script>
+</body>
+</html>

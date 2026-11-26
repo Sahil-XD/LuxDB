@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Check a whole list of links at once.">
+    <title>Check many links · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <span class="eyebrow">Bulk check</span>
+    <h1 class="section-title display-6 mt-1">Check many links at once</h1>
+    <p class="text-body-secondary mb-4">Paste one link per line, or upload a text file. Useful for a whole group chat or an email folder.</p>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <form class="card p-4" id="bulkForm">
+                <label for="links" class="form-label fw-semibold">Links <span class="badge text-bg-secondary" id="lineCount">0</span></label>
+                <textarea class="form-control mono small" id="links" rows="10" placeholder="https://example.com&#10;sbi-kyc-update.xyz/login&#10;bit.ly/3abcXYZ" required></textarea>
+                <div class="d-flex justify-content-between align-items-center my-2">
+                    <a href="#" class="small" id="sample">Fill with examples</a>
+                    <span class="small text-body-secondary">Max 500 links</span>
+                </div>
+                <label for="file" class="form-label fw-semibold mt-2">…or upload a .txt / .csv</label>
+                <input class="form-control mb-3" type="file" id="file" accept=".txt,.csv,text/plain,text/csv">
+                <button class="btn btn-brand w-100" type="submit" id="go"><i class="bi bi-lightning-charge me-1"></i>Check all</button>
+                <div class="progress mt-3" role="progressbar" aria-label="Progress" style="height:10px" hidden id="progWrap">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" id="prog" style="width:0"></div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="row row-cols-3 g-2 mb-3 text-center" id="summary"></div>
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Filter results">
+                    <input type="radio" class="btn-check" name="f" id="fAll" value="" checked><label class="btn btn-outline-secondary" for="fAll">All</label>
+                    <input type="radio" class="btn-check" name="f" id="fRed" value="red"><label class="btn btn-outline-danger" for="fRed">Dangerous</label>
+                    <input type="radio" class="btn-check" name="f" id="fAmber" value="amber"><label class="btn btn-outline-warning" for="fAmber">Careful</label>
+                    <input type="radio" class="btn-check" name="f" id="fGreen" value="green"><label class="btn btn-outline-success" for="fGreen">OK</label>
+                </div>
+                <button class="btn btn-sm btn-soft" id="download" disabled><i class="bi bi-download me-1"></i>Download CSV</button>
+            </div>
+            <div class="table-card table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0 small sortable" id="table">
+                    <thead><tr><th>#</th><th data-sort="shown">Link</th><th data-sort="site">Real site</th><th data-sort="safety">Safety</th><th>Verdict</th></tr></thead>
+                    <tbody><tr><td colspan="5" class="text-center text-body-secondary py-4">Results show up here.</td></tr></tbody>
+                </table>
+            </div>
+            <nav class="mt-2"><ul class="pagination pagination-sm justify-content-center" id="pager"></ul></nav>
+        </div>
+    </div>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script src="data/scam_list.js"></script>
+<script src="js/checks.js"></script>
+<script src="js/scam-ui.js"></script>
+<script>
+let results = [];
+const sort = { key: "safety", desc: false };
+const BADGE = { red: "danger", amber: "warning", green: "success" };
+const lines = () => $("#links").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 500);
+$("#links").addEventListener("input", () => ($("#lineCount").textContent = lines().length));
+$("#sample").addEventListener("click", e => {
+    e.preventDefault();
+    $("#links").value = [SCAM_LIST.fresh[3], "https://www.flipkart.com/offers", "http://sbi-kyc-update.xyz/login", "https://bit.ly/3abcXYZ", "netflx-billing.com/update",
+        "https://www.google.com@evil-site.top/x", "https://sahil-xd.github.io", "https://www.irctc.co.in/nget/train-search", SCAM_LIST.fresh[8], "amaz0n-offers.shop/claim"].join("\n");
+    $("#links").dispatchEvent(new Event("input"));
+});
+$("#file").addEventListener("change", async () => {
+    const f = $("#file").files[0];
+    if (f) { $("#links").value = (await f.text()).split(/[\r\n,]+/).map(s => s.trim()).filter(s => s.includes(".")).join("\n"); $("#links").dispatchEvent(new Event("input")); }
+});
+
+$("#bulkForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const todo = lines();
+    if (!todo.length) return;
+    results = [];
+    $("#go").disabled = true; $("#progWrap").hidden = false;
+    let i = 0;
+    (function batch() {                                   // a few links at a time so the progress bar can move
+        for (const end = Math.min(i + 5, todo.length); i < end; i++) {
+            const L = parseLink(todo[i]);
+            if (!L) { results.push({ n: i + 1, shown: todo[i], site: "–", safety: -1, level: "", word: "Not a link" }); continue; }
+            const r = checkLink(L), v = verdictOf(r);
+            results.push({ n: i + 1, raw: L.raw, shown: r.listed ? defang(L.raw) : L.raw, site: r.listed ? defang(L.site) : L.site, safety: v.score, level: v.level, word: v.word });
+        }
+        $("#prog").style.width = (100 * i / todo.length) + "%";
+        if (i < todo.length) return setTimeout(batch, 40);
+        $("#go").disabled = false; $("#download").disabled = false;
+        draw();
+    })();
+});
+
+function draw() {
+    const f = document.querySelector('input[name="f"]:checked').value;
+    const count = l => results.filter(r => r.level === l).length;
+    $("#summary").innerHTML = [["red", "Dangerous", "danger"], ["amber", "Be careful", "warning"], ["green", "OK", "success"]].map(([l, t, c]) =>
+        `<div class="col"><div class="card"><div class="card-body py-2"><div class="fs-3 fw-bold text-${c}">${count(l)}</div><div class="small text-body-secondary">${t}</div></div></div></div>`).join("");
+    paginate({
+        items: sortRows(results.filter(r => !f || r.level === f), sort), perPage: 10, list: $("#table").tBodies[0], pager: $("#pager"),
+        render: r => `<tr><td>${r.n}</td><td class="mono text-truncate" style="max-width:240px">${r.raw ? `<a href="report.html?u=${encodeURIComponent(r.raw)}">${esc(r.shown)}</a>` : esc(r.shown)}</td>
+            <td class="mono">${esc(r.site)}</td><td>${r.safety < 0 ? "–" : r.safety}</td><td>${r.level ? `<span class="badge text-bg-${BADGE[r.level]}">${esc(r.word)}</span>` : esc(r.word)}</td></tr>`,
+    });
+}
+sortableHeaders($("#table"), sort, () => results.length && draw());
+document.querySelectorAll('input[name="f"]').forEach(x => x.addEventListener("change", () => results.length && draw()));
+$("#download").addEventListener("click", () => {
+    const csv = ["link,real_site,safety,verdict", ...results.map(r => [r.shown, r.site, r.safety, r.word].map(x => `"${String(x).replace(/"/g, '""')}"`).join(","))].join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    Object.assign(document.createElement("a"), { href: url, download: "link_check_results.csv" }).click();
+    URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>

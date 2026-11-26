@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Groups of accounts that keep reviewing the same products within days of each other.">
+    <title>Review rings · Fake Review Detector</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <style>
+        /* graph: hover an account to light up its links */
+        .ring-svg .edge { stroke: var(--bs-border-color); stroke-width: 2; transition: stroke .2s, stroke-width .2s; }
+        .ring-svg .acct circle { fill: var(--brand); transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+        .ring-svg .prod rect { fill: var(--warn); }
+        .ring-svg text { font-size: 11px; fill: var(--bs-body-color); }
+        .ring-svg .acct:hover circle { transform: scale(1.25); }
+        .ring-svg:has(.acct:hover) .edge { stroke-opacity: .25; }
+        .ring-svg .edge.hot { stroke: var(--brand); stroke-width: 3; stroke-opacity: 1 !important; }
+        .ring-card { cursor: pointer; }
+        .ring-card.selected { outline: 3px solid var(--brand); }
+    </style>
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="row align-items-end g-3 mb-4">
+        <div class="col-lg-7">
+            <span class="eyebrow">Review rings</span>
+            <h1 class="section-title display-6 mt-1">Accounts that always show up together</h1>
+            <p class="text-body-secondary mb-0">Two accounts are linked when they review the same product within 3 days, on at least 2 different products. Linked accounts are joined into rings with union-find.</p>
+        </div>
+        <div class="col-lg-5">
+            <div class="card"><div class="card-body d-flex justify-content-around text-center">
+                <div><div class="stat-num" id="nRings">–</div><div class="small text-body-secondary">rings</div></div>
+                <div><div class="stat-num" id="nAccts">–</div><div class="small text-body-secondary">accounts</div></div>
+                <div><div class="stat-num" id="nProds">–</div><div class="small text-body-secondary">products</div></div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 small mb-3">
+        <span><svg width="12" height="12"><circle cx="6" cy="6" r="6" fill="var(--brand)"/></svg> Account</span>
+        <span><svg width="12" height="12"><rect width="12" height="12" rx="2" fill="var(--warn)"/></svg> Product</span>
+        <span class="text-body-secondary">Hover an account to see its links. Click a ring for the details.</span>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="grid"></div>
+
+    <div class="card mt-4" id="detail" hidden>
+        <div class="card-header bg-transparent fw-bold" id="detailTitle"></div>
+        <div class="card-body table-responsive" id="detailBody"></div>
+    </div>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script src="data/steam_helldivers2.js"></script>
+<script src="data/amazon_digital_music.js"></script>
+<script src="js/detectors.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/reviews-ui.js"></script>
+<script src="js/pages/rings.js"></script>
+</body>
+</html>

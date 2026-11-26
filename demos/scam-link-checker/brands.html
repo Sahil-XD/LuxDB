@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Which brands scammers copy the most, with real look-alike addresses.">
+    <title>Brand watch · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <style>
+        .brand-card .count { font-size: 1.8rem; font-weight: 800; letter-spacing: -.02em; }
+        .brand-card .bar { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transform-origin: left; animation: grow 1s var(--ease) both; }
+        @keyframes grow { from { transform: scaleX(0); } }
+        .diff b { color: var(--bad); text-decoration: underline wavy; }
+    </style>
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="row align-items-end g-3 mb-4">
+        <div class="col-lg-8">
+            <span class="eyebrow">Brand watch</span>
+            <h1 class="section-title display-6 mt-1">Which brands do scammers copy?</h1>
+            <p class="text-body-secondary mb-0">Scam sites in our list whose name copies a real brand: the exact name, a typo (one letter changed), or the name plus a word like "login".</p>
+        </div>
+        <div class="col-lg-4">
+            <div class="input-group"><span class="input-group-text"><i class="bi bi-funnel"></i></span>
+                <select class="form-select" id="region" aria-label="Show brands">
+                    <option value="all">All brands</option><option value="india">Indian brands only</option><option value="global">Global brands only</option>
+                </select></div>
+        </div>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3" id="grid"></div>
+    <p class="small text-body-secondary mt-4">Counted in Python (<span class="mono">make_stats.py</span>) over all <span id="total"></span> scam domains. Click a brand to see real look-alikes.</p>
+</main>
+
+<div class="modal fade" id="brandModal" tabindex="-1" aria-labelledby="bmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold" id="bmTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body" id="bmBody"></div>
+        </div>
+    </div>
+</div>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="data/stats.js"></script>
+<script>
+const defang = s => s.replace(/\./g, "[.]");
+const INDIA = ["Flipkart", "Paytm", "PhonePe", "SBI", "HDFC Bank", "ICICI Bank", "IRCTC"];
+const REAL = { Facebook: "facebook", Amazon: "amazon", Apple: "apple", Netflix: "netflix", WhatsApp: "whatsapp", PayPal: "paypal", Coinbase: "coinbase", Instagram: "instagram",
+               Microsoft: "microsoft", DHL: "dhl", Google: "google", Telegram: "telegram", Binance: "binance", Roblox: "roblox", Steam: "steamcommunity", LinkedIn: "linkedin",
+               FedEx: "fedex", "HDFC Bank": "hdfc", Flipkart: "flipkart", Paytm: "paytm", SBI: "sbi", "ICICI Bank": "icici", IRCTC: "irctc" };
+$("#total").textContent = SCAM_STATS.count.toLocaleString();
+const max = SCAM_STATS.brands[0][1];
+
+// mark the letters that differ from the real name (simple left-to-right compare)
+function diff(domain, real) {
+    const name = domain.split(".")[0];
+    if (!real || Math.abs(name.length - real.length) > 1) return esc(defang(domain));
+    let out = "";
+    for (let i = 0; i < name.length; i++) out += name[i] === real[i] ? esc(name[i]) : `<b>${esc(name[i])}</b>`;
+    return out + esc(defang(domain.slice(name.length)));
+}
+
+function draw() {
+    const r = $("#region").value;
+    const list = SCAM_STATS.brands.filter(([b]) => r === "all" || (r === "india") === INDIA.includes(b));
+    $("#grid").innerHTML = list.map(([b, n], i) => `
+        <div class="col"><button class="card card-lift brand-card h-100 w-100 text-start" data-b="${esc(b)}">
+          <div class="card-body w-100">
+            <div class="d-flex justify-content-between"><span class="fw-bold">${esc(b)}</span>${INDIA.includes(b) ? `<span class="badge bg-brand-subtle text-brand">India</span>` : ""}</div>
+            <div class="count">${n.toLocaleString()}</div>
+            <div class="small text-body-secondary mb-2">look-alike scam sites</div>
+            <div class="bar" style="width:${Math.max(3, (n / max) * 100)}%;animation-delay:${i * 40}ms"></div>
+          </div></button></div>`).join("");
+}
+$("#grid").addEventListener("click", e => {
+    const card = e.target.closest("[data-b]");
+    if (!card) return;
+    const [b, n, ex] = SCAM_STATS.brands.find(x => x[0] === card.dataset.b);
+    $("#bmTitle").textContent = `${b}: ${n.toLocaleString()} look-alikes`;
+    $("#bmBody").innerHTML = `<p class="small text-body-secondary">Real examples from the list, shortest first. Red letters differ from "<b>${esc(REAL[b] || b)}</b>". Shown with [.] so they can't be clicked.</p>
+        <ul class="list-group list-group-flush mono">${ex.map(d => `<li class="list-group-item diff">${diff(d, REAL[b])}</li>`).join("")}</ul>`;
+    bootstrap.Modal.getOrCreateInstance("#brandModal").show();
+});
+$("#region").addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>

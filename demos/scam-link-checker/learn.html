@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The tricks scam links use, and what to do if you already clicked one.">
+    <title>Learn the tricks · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <style>
+        /* flip card: front shows the trick, back shows how to spot it */
+        .flip { perspective: 1000px; min-height: 210px; }
+        .flip-inner { position: relative; height: 100%; min-height: 210px; transition: transform .7s var(--ease); transform-style: preserve-3d; }
+        .flip:hover .flip-inner, .flip:focus-within .flip-inner { transform: rotateY(180deg); }
+        .flip-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius); padding: 20px; border: 1px solid var(--bs-border-color); }
+        .flip-front { background: var(--bs-body-bg); }
+        .flip-back { background: linear-gradient(150deg, var(--brand), var(--brand-2)); color: #fff; transform: rotateY(180deg); border: 0; }
+        .flip-front .example { font-family: ui-monospace, Consolas, monospace; background: var(--bs-tertiary-bg); border-radius: 8px; padding: 6px 10px; font-size: .85rem; word-break: break-all; }
+        .flip-front .example b { color: var(--bad); }
+        .sms-wrap { position: relative; display: inline-block; }
+        .sms-wrap img { max-width: 100%; height: auto; filter: drop-shadow(0 20px 30px rgba(15, 23, 42, .25)); }
+        .hot-list li { counter-increment: hot; }
+        .hot-list li::marker { content: counter(hot) ". "; color: var(--brand); font-weight: 800; }
+        .hot-target:target { animation: flash 1.6s ease; border-radius: 12px; }
+        @keyframes flash { 0%, 60% { background: rgba(var(--brand-rgb), .18); } 100% { background: transparent; } }
+    </style>
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <span class="eyebrow">Learn</span>
+    <h1 class="section-title display-6 mt-1">The tricks scam links use</h1>
+    <p class="text-body-secondary mb-5">Hover (or tap) a card to see how to spot it.</p>
+
+    <!-- part 1: a scam SMS you can click on (image map) -->
+    <section class="row g-5 align-items-center mb-5">
+        <div class="col-lg-5 text-center">
+            <div class="sms-wrap">
+                <img src="img/scam-sms.svg" width="320" height="520" alt="A fake SBI text message asking to update KYC through a link" usemap="#smsmap">
+                <map name="smsmap">
+                    <area shape="rect" coords="70,60,210,98" href="#sender" alt="The sender name">
+                    <area shape="rect" coords="44,155,280,195" href="#urgency" alt="Urgent threat">
+                    <area shape="rect" coords="42,222,268,252" href="#link" alt="The link">
+                    <area shape="rect" coords="44,268,280,308" href="#otp" alt="Asks for OTP">
+                </map>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <h2 class="h3 fw-bold">Click the parts of this message</h2>
+            <p class="text-body-secondary">A typical bank scam SMS. Every part of it is a warning sign.</p>
+            <ol class="hot-list list-unstyled">
+                <li id="sender" class="hot-target p-2"><b>The sender looks official.</b> Sender names like "VK-SBIBNK" can be faked or look-alike. A name proves nothing.</li>
+                <li id="urgency" class="hot-target p-2"><b>"Blocked today."</b> Fear and hurry stop you from thinking. Real banks don't threaten by SMS.</li>
+                <li id="link" class="hot-target p-2"><b>The link isn't the bank.</b> SBI's sites are <span class="mono">sbi.co.in</span> and <span class="mono">onlinesbi.sbi</span>. This one ends in <span class="mono">.xyz</span>. <a href="report.html?u=sbi-kyc-update.xyz%2Flogin">Check it</a></li>
+                <li id="otp" class="hot-target p-2"><b>Asks for your OTP.</b> No real company ever asks for an OTP. Anyone who does is stealing your account.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- part 2: the tricks -->
+    <h2 class="h3 fw-bold mb-3">Six tricks in the address</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        <div class="col"><div class="flip" tabindex="0"><div class="flip-inner">
+            <div class="flip-face flip-front"><span class="pill pill-fail mb-2">Look-alike</span><h3 class="h5 fw-bold">One letter changed</h3><div class="example">fl<b>i</b>pk<b>r</b>t-sale.in</div></div>
+            <div class="flip-face flip-back"><h3 class="h5 fw-bold">How to spot it</h3><p class="mb-0">Read the name letter by letter. Scammers swap o→0, l→1, or drop a letter. We catch these with edit distance.</p></div>
+        </div></div></div>
+        <div class="col"><div class="flip" tabindex="0"><div class="flip-inner">
+            <div class="flip-face flip-front"><span class="pill pill-fail mb-2">Hidden owner</span><h3 class="h5 fw-bold">Brand at the start</h3><div class="example">www.paypal.com.<b>secure-check.top</b></div></div>
+            <div class="flip-face flip-back"><h3 class="h5 fw-bold">How to spot it</h3><p class="mb-0">Only the end of the address decides the site. Read it from the right: here the owner is secure-check.top.</p></div>
+        </div></div></div>
+        <div class="col"><div class="flip" tabindex="0"><div class="flip-inner">
+            <div class="flip-face flip-front"><span class="pill pill-fail mb-2">@ trick</span><h3 class="h5 fw-bold">Text before an @</h3><div class="example">google.com<b>@evil-site.top</b>/login</div></div>
+            <div class="flip-face flip-back"><h3 class="h5 fw-bold">How to spot it</h3><p class="mb-0">Browsers ignore everything before "@". The real site here is evil-site.top.</p></div>
+        </div></div></div>
+        <div class="col"><div class="flip" tabindex="0"><div class="flip-inner">
+            <div class="flip-face flip-front"><span class="pill pill-warn mb-2">Hidden</span><h3 class="h5 fw-bold">Short links</h3><div class="example"><b>bit.ly</b>/3abcXYZ</div></div>
+            <div class="flip-face flip-back"><h3 class="h5 fw-bold">How to spot it</h3><p class="mb-0">You can't see where it goes. The full project follows the redirects on the server, step by step, to find the end.</p></div>
+        </div></div></div>
+        <div class="col"><div class="flip" tabindex="0"><div class="flip-inner">
+            <div class="flip-face flip-front"><span class="pill pill-fail mb-2">Fake letters</span><h3 class="h5 fw-bold">Letters from other alphabets</h3><div class="example"><b>xn--</b>pple-43d.com</div></div>
+            <div class="flip-face flip-back"><h3 class="h5 fw-bold">How to spot it</h3><p class="mb-0">A Cyrillic "а" looks exactly like "a". Browsers sometimes show the real form, which starts with xn--.</p></div>
+        </div></div></div>
+        <div class="col"><div class="flip" tabindex="0"><div class="flip-inner">
+            <div class="flip-face flip-front"><span class="pill pill-warn mb-2">Myth</span><h3 class="h5 fw-bold">"It has the lock, so it's safe"</h3><div class="example"><b>https://</b>sbi-kyc-update.xyz</div></div>
+            <div class="flip-face flip-back"><h3 class="h5 fw-bold">How to spot it</h3><p class="mb-0">The lock only means the connection is encrypted. Scam sites get free locks too. Check the name, not the lock.</p></div>
+        </div></div></div>
+    </div>
+
+    <!-- part 3: already clicked -->
+    <section class="row g-4">
+        <div class="col-lg-4"><h2 class="h3 fw-bold">I already clicked. What now?</h2><p class="text-body-secondary">Don't panic. Go through these in order.</p></div>
+        <div class="col-lg-8">
+            <div class="accordion" id="clicked">
+                <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#c1">I only opened the page</button></h3>
+                    <div id="c1" class="accordion-collapse collapse show" data-bs-parent="#clicked"><div class="accordion-body">Close it. Opening a page alone rarely does harm. Don't download anything it offers.</div></div></div>
+                <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#c2">I typed a password</button></h3>
+                    <div id="c2" class="accordion-collapse collapse" data-bs-parent="#clicked"><div class="accordion-body">Change that password now, from the real website. Change it anywhere else you use it. Turn on two-step login.</div></div></div>
+                <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#c3">I shared an OTP or card details</button></h3>
+                    <div id="c3" class="accordion-collapse collapse" data-bs-parent="#clicked"><div class="accordion-body">Call your bank's official number right away and block the card or account. In India, report it on <b>1930</b> (cyber crime helpline) or <span class="mono">cybercrime.gov.in</span>.</div></div></div>
+                <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#c4">I installed an app it sent</button></h3>
+                    <div id="c4" class="accordion-collapse collapse" data-bs-parent="#clicked"><div class="accordion-body">Uninstall it, turn on airplane mode, and check your bank apps from another phone. Fake "KYC" apps can read your SMS and OTPs.</div></div></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>

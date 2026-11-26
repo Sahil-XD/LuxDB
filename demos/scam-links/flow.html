@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How It Works · Scam Link Checker</title>
+<link href="css/flow.css?v=1" rel="stylesheet">
+</head>
+<body>
+
+<nav class="topbar">
+    <a class="brand" href="index.html"><span class="logo">⛨</span><span>Scam Link Checker</span></a>
+    <a class="back" href="index.html">Try the demo →</a>
+</nav>
+
+<header class="intro">
+    <h1>How it works</h1>
+    <p>Check a link before you open it, without opening it.</p>
+    <div class="flowline"><span>Why</span><i>→</i><span>Data</span><i>→</i><span>Read</span><i>→</i><span>Detect</span><i>→</i><span>Score</span><i>→</i><span>Show</span></div>
+</header>
+
+<main class="flow" id="flow">
+    <div class="rail"><div class="fill"></div></div>
+
+    <section class="step"><div class="body">
+        <span class="dot">1</span>
+        <span class="label a">Why</span>
+        <h2 class="a">Scam links look real.</h2>
+        <p class="say a">One changed letter is enough to fool people.</p>
+        <div class="twins a">
+            <div class="twin real"><code>flipkart.com</code><em>Real site</em></div>
+            <div class="twin paid"><code>flipkrt-sale.in</code><em>Fake brand name</em></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">2</span>
+        <span class="label a">Data</span>
+        <h2 class="a">Lists of known scam sites.</h2>
+        <div class="cards">
+            <div class="card a"><b>Phishing.Database</b><span>392k scam domains</span></div>
+            <div class="card a"><b>OpenPhish</b><span>New scam links, every few hours</span></div>
+            <div class="card a"><b>Your link</b><span>Pasted in</span></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">3</span>
+        <span class="label a">Read</span>
+        <h2 class="a">Find where it really goes.</h2>
+        <p class="say a">Only the end of the address decides the site.</p>
+        <div class="addr a"><span class="fake">www.paypal.com.</span><span class="real">secure-check.top</span><span class="fake">/login</span></div>
+        <div class="addr-notes a"><span>Looks like: <b>paypal.com</b></span><span>Really goes to: <b>secure-check.top</b></span></div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">4</span>
+        <span class="label a">Detect</span>
+        <h2 class="a">Five checks, each a DSA idea.</h2>
+        <div class="methods">
+            <div class="m a"><b>Known scam list</b><span>Found in 392k sites, in one step</span><span class="ds">Hash set</span></div>
+            <div class="m a"><b>Fake brand name</b><span>"flipkrt" is 1 letter from "flipkart"</span><span class="ds">BK-tree + edit distance</span></div>
+            <div class="m a"><b>Address tricks</b><span>@, number addresses, fake letters</span><span class="ds">String parsing</span></div>
+            <div class="m a"><b>Bait words</b><span>kyc, verify, refund, otp…</span><span class="ds">Word set</span></div>
+            <div class="m a"><b>Hidden or free host</b><span>Short links, free site builders</span><span class="ds">Lookup table</span></div>
+            <div class="m later a"><b>Redirect chain</b><span>Follow short links to the end <span class="soon">full project</span></span><span class="ds">Graph</span></div>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">5</span>
+        <span class="label a">Score</span>
+        <h2 class="a">Points, not guesses.</h2>
+        <div class="pts a"><span class="pt strong">Strong sign +2</span><span class="pt weak">Weak sign +1</span></div>
+        <div class="meter a" style="--at:60%; --to:1">
+            <div class="bar"><i></i><u></u></div>
+            <div class="ticks"><span>0</span><b>3+ = don't open</b><span>5</span></div>
+            <p class="ex">Example: fake brand (+2), address trick (+2), bait word (+1) = 5. On the scam list = don't open, whatever the points.</p>
+        </div>
+    </div></section>
+
+    <section class="step"><div class="body">
+        <span class="dot">6</span>
+        <span class="label a">Show</span>
+        <h2 class="a">A clear answer.</h2>
+        <div class="verdict-mini a">
+            <span style="font-size:28px">⛔</span>
+            <div><b>Looks like a scam</b><span>Really goes to secure-check.top, not paypal.com</span></div>
+        </div>
+        <p class="say a">Every reason is shown. The link is never opened.</p>
+        <a class="cta a" href="index.html">Try the demo</a>
+    </div></section>
+
+    <div class="end"></div>
+</main>
+
+<script>
+const flow = document.getElementById("flow");
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { rootMargin: "0px 0px -35% 0px" });
+document.querySelectorAll(".step").forEach(s => io.observe(s));
+let ticking = false;
+function fillRail() {
+    ticking = false;
+    const r = flow.getBoundingClientRect();
+    flow.style.setProperty("--fill", Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height)));
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(fillRail); } }, { passive: true });
+fillRail();
+</script>
+</body>
+</html>

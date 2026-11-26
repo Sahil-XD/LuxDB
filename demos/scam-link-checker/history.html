@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Every link you checked, saved in this browser.">
+    <title>My history · Scam Link Checker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div><span class="eyebrow">Saved in this browser</span><h1 class="section-title display-6 mt-1 mb-0">My history</h1></div>
+        <div class="d-flex gap-2">
+            <select class="form-select" id="lv" aria-label="Filter by verdict"><option value="">All</option><option value="red">Dangerous</option><option value="amber">Be careful</option><option value="green">OK</option></select>
+            <button class="btn btn-outline-danger text-nowrap" data-bs-toggle="modal" data-bs-target="#clearModal" id="clearBtn"><i class="bi bi-trash me-1"></i>Clear</button>
+        </div>
+    </div>
+    <div class="table-card table-responsive" id="wrap">
+        <table class="table table-hover align-middle mb-0 sortable" id="table">
+            <thead><tr><th data-sort="title">Link</th><th data-sort="site">Real site</th><th data-sort="score">Safety</th><th>Verdict</th><th data-sort="at">Checked</th><th></th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <div class="text-center py-5" id="empty" hidden>
+        <i class="bi bi-clock-history display-4 text-body-secondary"></i>
+        <p class="mt-3 text-body-secondary">Nothing here yet. Every link you check is saved here.</p>
+        <a class="btn btn-brand" href="index.html">Check a link</a>
+    </div>
+</main>
+
+<div class="modal fade" id="clearModal" tabindex="-1" aria-labelledby="clearTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold" id="clearTitle">Clear history?</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">Removes every checked link from this browser. It can't be undone.</div>
+        <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="confirmClear">Clear</button></div>
+    </div></div>
+</div>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script>
+const defang = s => String(s).replace(/\./g, "[.]");
+const BADGE = { red: "danger", amber: "warning", green: "success" };
+const sort = { key: "at", desc: true };
+function draw() {
+    const all = Store.history(), lv = $("#lv").value;
+    $("#empty").hidden = all.length > 0; $("#wrap").hidden = !all.length; $("#clearBtn").disabled = !all.length;
+    $("#table").tBodies[0].innerHTML = sortRows(all.filter(h => !lv || h.level === lv), sort).map(h => `<tr>
+        <td class="mono small text-truncate" style="max-width:280px"><a href="report.html?u=${encodeURIComponent(h.id)}">${esc(h.listed ? defang(h.title) : h.title)}</a></td>
+        <td class="mono small">${esc(h.listed ? defang(h.site) : h.site)}</td>
+        <td><div class="d-flex align-items-center gap-2"><div class="progress" style="width:60px;height:6px"><div class="progress-bar bg-${BADGE[h.level]}" style="width:${h.score}%"></div></div>${h.score}</div></td>
+        <td><span class="badge text-bg-${BADGE[h.level]}">${esc(h.verdict)}</span></td><td class="small text-nowrap">${new Date(h.at).toLocaleString()}</td>
+        <td class="text-end"><button class="btn btn-sm btn-link text-danger" data-del="${esc(h.id)}" aria-label="Remove"><i class="bi bi-x-lg"></i></button></td></tr>`).join("");
+}
+$("#table").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (b) { Store.set("history", Store.history().filter(h => h.id !== b.dataset.del)); draw(); } });
+$("#confirmClear").addEventListener("click", () => { Store.set("history", []); bootstrap.Modal.getInstance("#clearModal").hide(); draw(); });
+$("#lv").addEventListener("change", draw);
+sortableHeaders($("#table"), sort, draw);
+draw();
+</script>
+</body>
+</html>

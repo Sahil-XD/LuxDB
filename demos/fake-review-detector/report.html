@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Review report: verdict, honest rating and the evidence behind it.">
+    <title>Report · Fake Review Detector</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container py-4">
+    <!-- shown while the checks run -->
+    <div id="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status" style="width:3rem;height:3rem"></div>
+        <p class="mt-3 text-body-secondary">Running the five checks…</p>
+    </div>
+
+    <div id="notFound" class="text-center py-5" hidden>
+        <i class="bi bi-search display-4 text-body-secondary"></i>
+        <h1 class="h3 mt-3">No report for that product</h1>
+        <p class="text-body-secondary">The link might be wrong, or an uploaded file is no longer saved.</p>
+        <a class="btn btn-brand" href="check.html">Pick something to check</a>
+    </div>
+
+    <article id="report" hidden>
+        <!-- header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <a href="check.html" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Check something else</a>
+                <h1 class="h3 fw-bold mt-2 mb-1" id="title"></h1>
+                <div class="small text-body-secondary" id="source"></div>
+            </div>
+            <div class="btn-group" role="group" aria-label="Report actions">
+                <a class="btn btn-outline-secondary btn-sm" id="compareBtn" href="compare.html"><i class="bi bi-layout-split me-1"></i>Compare</a>
+                <button class="btn btn-outline-secondary btn-sm" id="shareBtn" type="button"><i class="bi bi-link-45deg me-1"></i>Copy link</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="window.print()" type="button"><i class="bi bi-printer me-1"></i>Print</button>
+            </div>
+        </div>
+
+        <!-- verdict + ratings -->
+        <div class="row g-3 mb-3">
+            <div class="col-lg-5">
+                <div class="card verdict-card h-100" id="verdictCard">
+                    <div class="card-body d-flex gap-3 align-items-center">
+                        <div id="dial"></div>
+                        <div>
+                            <div class="small text-body-secondary">Verdict</div>
+                            <h2 class="h4 fw-bold v-title mb-1" id="vTitle"></h2>
+                            <p class="mb-2" id="vReason"></p>
+                            <p class="small text-body-secondary mb-0" id="vDirection"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="row text-center align-items-center g-2">
+                            <div class="col-4"><div class="small text-body-secondary">Rating shown</div><div class="display-6 fw-bold" id="rShown"></div><div class="small text-body-secondary" id="rShownN"></div></div>
+                            <div class="col-4">
+                                <div class="small fw-semibold text-danger" id="rRemoved"></div>
+                                <div class="progress my-2" role="progressbar" aria-label="Share of suspicious reviews" style="height:8px"><div class="progress-bar bg-danger" id="rBar"></div></div>
+                                <a href="#" class="small" data-bs-toggle="modal" data-bs-target="#whyModal">Why not lower?</a>
+                            </div>
+                            <div class="col-4"><div class="small text-body-secondary">Honest rating</div><div class="display-6 fw-bold text-brand" id="rClean"></div><div class="small text-body-secondary" id="rCleanN"></div></div>
+                        </div>
+                        <hr>
+                        <div class="row g-3 small" id="starBars"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- report card: one row per check -->
+        <div class="card mb-4">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Report card</span>
+                <span class="small text-body-secondary">Strong sign = 2 points · weak sign = 1 · 2+ points = suspicious</span>
+            </div>
+            <div class="card-body py-1" id="reportCard"></div>
+        </div>
+
+        <!-- details in tabs -->
+        <ul class="nav nav-tabs" id="tabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-timeline" type="button" role="tab">Timeline</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-copies" type="button" role="tab">Copied <span class="badge text-bg-secondary" id="nCopies"></span></button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-rings" type="button" role="tab">Rings <span class="badge text-bg-secondary" id="nRings"></span></button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button" role="tab">Reviews <span class="badge text-bg-danger" id="nSusp"></span></button></li>
+        </ul>
+        <div class="tab-content card border-top-0 rounded-top-0">
+            <section class="tab-pane fade show active card-body" id="tab-timeline" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                    <div class="small"><span class="legend-dot" style="background:var(--brand)"></span>Positive
+                        <span class="legend-dot ms-3" style="background:var(--bad)"></span>Negative
+                        <span class="legend-dot ms-3" style="background:var(--warn);opacity:.4"></span>Flood</div>
+                    <div class="small text-body-secondary">Click a bar to see that period's reviews.</div>
+                </div>
+                <div id="chart"></div>
+                <div class="alert alert-light border mt-3 mb-0 small" id="floodNote"></div>
+            </section>
+            <section class="tab-pane fade card-body" id="tab-copies" role="tabpanel"><div id="copies"></div></section>
+            <section class="tab-pane fade card-body" id="tab-rings" role="tabpanel"><div id="rings"></div></section>
+            <section class="tab-pane fade card-body" id="tab-reviews" role="tabpanel">
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4">
+                        <select class="form-select form-select-sm" id="revFilter" aria-label="Which reviews">
+                            <option value="susp">Suspicious only</option>
+                            <option value="all">All reviews</option>
+                            <optgroup label="By sign">
+                                <option value="copy">Copied text</option><option value="ring">Review ring</option>
+                                <option value="machine">Review machine</option><option value="flood">Posted in a flood</option>
+                                <option value="throwaway">Throwaway account</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md-5"><input type="search" class="form-control form-control-sm" id="revSearch" placeholder="Search the text…"></div>
+                    <div class="col-md-3 text-md-end small text-body-secondary pt-1" id="revCount"></div>
+                </div>
+                <div id="period" class="mb-2"></div>
+                <div id="revList"></div>
+                <nav aria-label="Review pages"><ul class="pagination pagination-sm justify-content-center mt-3 mb-0" id="revPager"></ul></nav>
+            </section>
+        </div>
+    </article>
+</main>
+
+<!-- explains the adjusted rating -->
+<div class="modal fade" id="whyModal" tabindex="-1" aria-labelledby="whyTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold" id="whyTitle">Why isn't the honest rating lower?</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body">
+                <p>The honest rating is simply the average of the reviews that <b>didn't</b> look suspicious. If the remaining reviews are also mostly 5 stars, the rating barely moves.</p>
+                <p class="mb-0">That's still useful: it tells you the product's score doesn't depend on the suspicious reviews. When the two numbers are far apart, the suspicious reviews were holding the rating up.</p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Got it</button></div>
+        </div>
+    </div>
+</div>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script src="data/steam_helldivers2.js"></script>
+<script src="data/amazon_digital_music.js"></script>
+<script src="js/detectors.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/reviews-ui.js"></script>
+<script src="js/pages/report.js"></script>
+</body>
+</html>

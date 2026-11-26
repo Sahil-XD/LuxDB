@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Check if a product's reviews can be trusted. Finds review floods, copied reviews, review rings and throwaway accounts.">
+    <meta name="keywords" content="fake reviews, review checker, Amazon reviews, Steam reviews">
+    <meta name="author" content="Semester 3 project group">
+    <title>Fake Review Detector · Can you trust these reviews?</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<main>
+    <!-- HERO -->
+    <header class="hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="eyebrow">Review checker</span>
+                    <h1 class="display-4 mt-2 mb-3">Can you trust these reviews?</h1>
+                    <p class="lead text-body-secondary mb-4">A paid review reads just like a real one. So this doesn't read the words. It checks <strong>how the reviewers behave</strong>, and shows the rating without the suspicious ones.</p>
+
+                    <form class="search-box d-flex gap-2" action="report.html" method="get" id="quickForm">
+                        <input class="form-control" list="productList" id="quickInput" placeholder="Search a product, e.g. Henty audio drama" autocomplete="off" required>
+                        <datalist id="productList"></datalist>
+                        <input type="hidden" name="id" id="quickId">
+                        <button class="btn btn-brand px-4 text-nowrap" type="submit"><i class="bi bi-search me-1"></i>Check</button>
+                    </form>
+                    <div class="mt-3 small text-body-secondary d-flex flex-wrap gap-2 align-items-center">
+                        Try:
+                        <a class="badge rounded-pill text-bg-light border text-decoration-none" href="report.html?id=steam"><i class="bi bi-steam"></i> Helldivers 2</a>
+                        <a class="badge rounded-pill text-bg-light border text-decoration-none" href="report.html?id=B00PI7F5FU">Henty audio drama</a>
+                        <a class="badge rounded-pill text-bg-light border text-decoration-none" href="report.html?id=B00DI8OLKG">Mythology 1966-67</a>
+                        <a class="badge rounded-pill text-bg-light border text-decoration-none" href="check.html#upload">Upload a CSV</a>
+                    </div>
+                </div>
+
+                <!-- live preview of one real report -->
+                <div class="col-lg-6">
+                    <div class="card shadow-lg border-0 reveal">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <div class="small text-body-secondary">Amazon · Digital Music</div>
+                                    <h2 class="h5 fw-bold mb-0" id="pvTitle">Loading…</h2>
+                                </div>
+                                <span class="badge text-bg-danger" id="pvBadge"></span>
+                            </div>
+                            <div class="row text-center align-items-center g-2">
+                                <div class="col-4"><div class="small text-body-secondary">Rating shown</div><div class="fs-2 fw-bold" id="pvShown">–</div></div>
+                                <div class="col-4"><div id="pvDial"></div></div>
+                                <div class="col-4"><div class="small text-body-secondary">Honest rating</div><div class="fs-2 fw-bold text-brand" id="pvClean">–</div></div>
+                            </div>
+                            <ul class="list-unstyled small mt-3 mb-3" id="pvChecks"></ul>
+                            <a href="report.html?id=B00PI7F5FU" class="btn btn-soft w-100">See the full report <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NUMBERS -->
+    <section class="container">
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-3"><div class="card card-lift h-100"><div class="card-body"><div class="stat-num" data-count="3927">0</div><div class="small text-body-secondary">Amazon reviews checked</div></div></div></div>
+            <div class="col-6 col-md-3"><div class="card card-lift h-100"><div class="card-body"><div class="stat-num" data-count="4100">0</div><div class="small text-body-secondary">Steam reviews checked</div></div></div></div>
+            <div class="col-6 col-md-3"><div class="card card-lift h-100"><div class="card-body"><div class="stat-num" id="statRings">0</div><div class="small text-body-secondary">Review rings found</div></div></div></div>
+            <div class="col-6 col-md-3"><div class="card card-lift h-100"><div class="card-body"><div class="stat-num" id="statCopies">0</div><div class="small text-body-secondary">Groups of copied reviews</div></div></div></div>
+        </div>
+    </section>
+
+    <!-- THE FIVE CHECKS -->
+    <section class="container mt-5 pt-3">
+        <div class="text-center mb-4 reveal">
+            <span class="eyebrow">What it looks for</span>
+            <h2 class="section-title mt-1">Five habits real buyers don't have</h2>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3" id="habits"></div>
+    </section>
+
+    <!-- REAL CASES -->
+    <section class="container mt-5 pt-3">
+        <div class="d-flex justify-content-between align-items-end mb-3 reveal">
+            <div><span class="eyebrow">From the data</span><h2 class="section-title mt-1 mb-0">Real cases it caught</h2></div>
+        </div>
+        <div id="cases" class="carousel slide reveal" data-bs-ride="carousel" data-bs-pause="hover">
+            <div class="carousel-indicators" id="caseDots"></div>
+            <div class="carousel-inner" id="caseSlides"></div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#cases" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Previous</span></button>
+            <button class="carousel-control-next" type="button" data-bs-target="#cases" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Next</span></button>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS, SHORT -->
+    <section class="container mt-5 pt-3">
+        <div class="text-center mb-5 reveal"><span class="eyebrow">How it works</span><h2 class="section-title mt-1">From a list of reviews to an honest rating</h2></div>
+        <div class="row g-4">
+            <div class="col-md-3 reveal"><div class="card step-card h-100"><span class="num">1</span><div class="card-body"><h3 class="h6 fw-bold">Read the reviews</h3><p class="small text-body-secondary mb-0">From the Amazon dataset, the Steam API, or your CSV file.</p></div></div></div>
+            <div class="col-md-3 reveal"><div class="card step-card h-100"><span class="num">2</span><div class="card-body"><h3 class="h6 fw-bold">Store them</h3><p class="small text-body-secondary mb-0">One row per review in an SQLite database.</p></div></div></div>
+            <div class="col-md-3 reveal"><div class="card step-card h-100"><span class="num">3</span><div class="card-body"><h3 class="h6 fw-bold">Run five checks</h3><p class="small text-body-secondary mb-0">Each one is a data structure: sliding window, MinHash, graph, hash map.</p></div></div></div>
+            <div class="col-md-3 reveal"><div class="card step-card h-100"><span class="num">4</span><div class="card-body"><h3 class="h6 fw-bold">Score, don't accuse</h3><p class="small text-body-secondary mb-0">Points per review. 2 or more and it's left out of the honest rating.</p></div></div></div>
+        </div>
+        <div class="text-center mt-4"><a class="btn btn-soft" href="how-it-works.html">Read the full method <i class="bi bi-arrow-right"></i></a></div>
+    </section>
+
+    <!-- RECENT -->
+    <section class="container mt-5 pt-3" id="recentWrap" hidden>
+        <h2 class="section-title h4 mb-3">Your recent checks</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-3" id="recent"></div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="container mt-5">
+        <div class="card border-0 text-white reveal" style="background:linear-gradient(120deg,var(--brand),var(--brand-2))">
+            <div class="card-body p-4 p-md-5 d-md-flex align-items-center justify-content-between gap-4">
+                <div><h2 class="fw-bold mb-1">Have your own reviews?</h2><p class="mb-0 opacity-75">Upload a CSV with user, date, rating and text. It runs the same five checks.</p></div>
+                <a class="btn btn-light fw-bold px-4 mt-3 mt-md-0" href="check.html#upload"><i class="bi bi-upload me-1"></i>Upload a file</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/ui.js"></script>
+<script src="data/steam_helldivers2.js"></script>
+<script src="data/amazon_digital_music.js"></script>
+<script src="js/detectors.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/reviews-ui.js"></script>
+<script src="js/pages/home.js"></script>
+</body>
+</html>

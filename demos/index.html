@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Ideas · Demos</title>
+<style>
+:root { --bg: #F1F5F9; --line: #E2E8F0; --text: #0F172A; --muted: #64748B; --indigo: #4F46E5; --indigo-bg: #EEF2FF; --cyan: #06B6D4; }
+* { box-sizing: border-box; }
+body {
+    margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); line-height: 1.5;
+    background-image: radial-gradient(rgba(71,85,105,.12) 1.2px, transparent 1.2px); background-size: 24px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; align-items: center;
+}
+main { max-width: 1040px; margin: 0 auto; padding: 48px 20px; width: 100%; }
+h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -.02em; line-height: 1.1; margin: 0; text-align: center; }
+.lead { text-align: center; color: var(--muted); font-size: 18px; margin: 12px 0 40px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.idea {
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 14px 30px -24px rgba(15,23,42,.4); transition: transform .25s, box-shadow .25s;
+}
+.idea:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgba(79,70,229,.45); }
+.icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 22px; background: linear-gradient(135deg, var(--indigo), var(--cyan)); }
+.n { font-size: 12px; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .06em; }
+.idea h2 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+.idea p { margin: 0; color: var(--muted); font-size: 15px; }
+.data { font-size: 13px; color: var(--text); background: var(--bg); border-radius: 10px; padding: 8px 12px; }
+.btns { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+.btns a { flex: 1; text-align: center; text-decoration: none; font-weight: 700; font-size: 14px; border-radius: 10px; padding: 10px 12px; }
+.primary { color: #fff; background: linear-gradient(135deg, var(--indigo), #6366F1); }
+.secondary { color: var(--indigo); background: var(--indigo-bg); }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } body { display: block; } }
+</style>
+</head>
+<body>
+<main>
+    <h1>Three project ideas</h1>
+    <p class="lead">Each one has a working demo on real data, and a one-page "how it works".</p>
+    <div class="grid">
+        <section class="idea">
+            <div class="icon">◎</div>
+            <span class="n">Idea 1</span>
+            <h2>Fake Review Detector</h2>
+            <p>Finds suspicious reviews by how reviewers act, not what they write.</p>
+            <div class="data">Amazon Reviews 2023 · Steam API</div>
+            <div class="btns"><a class="primary" href="fake-reviews/index.html">Open demo</a><a class="secondary" href="fake-reviews/flow.html">How it works</a></div>
+        </section>
+        <section class="idea">
+            <div class="icon">⛨</div>
+            <span class="n">Idea 2</span>
+            <h2>Scam Link Checker</h2>
+            <p>Tells you if a link is a scam before you open it.</p>
+            <div class="data">392k known scam sites · OpenPhish</div>
+            <div class="btns"><a class="primary" href="scam-links/index.html">Open demo</a><a class="secondary" href="scam-links/flow.html">How it works</a></div>
+        </section>
+        <section class="idea">
+            <div class="icon">◉</div>
+            <span class="n">Idea 3</span>
+            <h2>Internet Routing Radar</h2>
+            <p>Watches how internet traffic finds its way, and spots hijacks and outages.</p>
+            <div class="data">RIPE RIS live stream + archive</div>
+            <div class="btns"><a class="primary" href="routing-radar/index.html">Open demo</a><a class="secondary" href="routing-radar/flow.html">How it works</a></div>
+        </section>
+    </div>
+</main>
+</body>
+</html>
